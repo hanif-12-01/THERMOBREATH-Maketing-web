@@ -42,22 +42,24 @@ export function renderBreath() {
   }).join('');
   return `<svg id="breath-art" class="breath-art" viewBox="0 0 1320 274" preserveAspectRatio="none" fill="none" aria-hidden="true">
     <defs>
-      <linearGradient id="breath-ink"><stop stop-color="#6aaee2" stop-opacity=".08"/><stop offset=".19" stop-color="#4c9bd6" stop-opacity=".65"/><stop offset=".59" stop-color="#2464ad"/><stop offset=".81" stop-color="#2589cf"/><stop offset="1" stop-color="#78c0ec" stop-opacity=".26"/></linearGradient>
-      <radialGradient id="breath-field"><stop stop-color="#a5d9fb" stop-opacity=".68"/><stop offset="1" stop-color="#cce8fb" stop-opacity="0"/></radialGradient>
-      <pattern id="breath-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#4d91c1" stroke-opacity=".10"/></pattern>
+      <linearGradient id="breath-ink" gradientUnits="userSpaceOnUse" x1="0" x2="1320"><stop stop-color="#53a1f1" stop-opacity=".25"/><stop offset=".25" stop-color="#76bbff"/><stop offset=".59" stop-color="#b3e9ff"/><stop offset=".79" stop-color="#7cdbff"/><stop offset="1" stop-color="#a6edff" stop-opacity=".4"/></linearGradient>
+      <radialGradient id="breath-field"><stop stop-color="#388be3" stop-opacity=".46"/><stop offset="1" stop-color="#3175c6" stop-opacity="0"/></radialGradient>
+      <pattern id="breath-grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" stroke="#80b6ed" stroke-opacity=".22"/></pattern>
     </defs>
-    <ellipse cx="786" cy="130" rx="570" ry="135" fill="url(#breath-field)"/>
-    <rect x="622" y="26" width="698" height="211" fill="url(#breath-grid)"/>
-    <path d="M0 130H1320 M782 16V249" stroke="#4286bb" stroke-opacity=".32" stroke-dasharray="2 7"/>
+    <ellipse cx="782" cy="130" rx="540" ry="160" fill="url(#breath-field)"/>
+    <rect x="782" y="4" width="538" height="252" fill="url(#breath-grid)"/>
+    <path d="M0 130H1320 M782 3V256" stroke="#a1d4ff" stroke-opacity=".42" stroke-dasharray="2 7"/>
     <g class="breath-gate">
-      <rect x="747" y="55" width="70" height="150" rx="35" fill="#f4fbff" fill-opacity=".57" stroke="#559ad0" stroke-opacity=".48"/>
-      <rect x="764" y="78" width="36" height="104" rx="18" stroke="#559ad0" stroke-opacity=".52"/>
-      <path d="M770 44h24m-24 172h24m-62-86h8m84 0h8" stroke="#2464ad" stroke-opacity=".74"/>
+      <rect x="738" y="65" width="88" height="130" rx="18" fill="#143b6d" fill-opacity=".85" stroke="#77befa" stroke-opacity=".74"/>
+      <rect x="755" y="87" width="54" height="86" rx="11" stroke="#91d4ff" stroke-opacity=".6"/>
+      <path d="M752 54v11m15-11v11m15-11v11m15-11v11m15-11v11m-60 130v11m15-11v11m15-11v11m15-11v11m15-11v11" stroke="#77befa" stroke-opacity=".68"/>
+      <path d="M770 115h24m-24 30h24" stroke="#7cdbff" stroke-opacity=".46" stroke-dasharray="2 4"/>
     </g>
-    <g stroke="url(#breath-ink)" vector-effect="non-scaling-stroke">${ribbon}
+    <g stroke="url(#breath-ink)">${ribbon}
     <path class="breath-particles" data-lane="0.79" d="${pathFor(.79)}"/></g>
-    <circle cx="782" cy="130" r="5.5" fill="#1b58a4" stroke="#ecf8ff" stroke-width="2"/>
-    <circle data-breath-pulse cx="782" cy="130" r="9" stroke="#2464ad" stroke-width="1.5" opacity="0"/>
+    <path data-breath-sweep data-lane="0" class="breath-sweep" pathLength="100" d="${pathFor(0)}" opacity="0"/>
+    <circle class="breath-node" cx="782" cy="130" r="5.5" fill="#143b6d" stroke="#dcf6ff" stroke-width="2"/>
+    <circle data-breath-pulse cx="782" cy="130" r="9" stroke="#b3e9ff" stroke-width="1.5" opacity="0"/>
   </svg>`;
 }
 
@@ -66,9 +68,10 @@ export function activateBreath(figure, reducedMotion) {
   const trigger = figure.querySelector('button');
   const stage = figure.querySelector('[data-breath-stage]');
   const pulse = figure.querySelector('[data-breath-pulse]');
+  const sweep = figure.querySelector('[data-breath-sweep]');
   const status = figure.querySelector('[data-breath-status]');
   const art = figure.querySelector('svg');
-  if (!trigger || !stage || !pulse || !status || !art || typeof requestAnimationFrame !== 'function') return;
+  if (!trigger || !stage || !pulse || !sweep || !status || !art || typeof requestAnimationFrame !== 'function') return;
 
   const paths = [...art.querySelectorAll('path[data-lane]')].map((path) => ({
     path, lane: Number(path.getAttribute('data-lane')), detail: path.classList.contains('breath-detail'),
@@ -95,7 +98,7 @@ export function activateBreath(figure, reducedMotion) {
   }
 
   function schedule(continuing = false) {
-    if (!frame && visible && !reducedMotion.matches) {
+    if (!frame && visible && !document.hidden && !reducedMotion.matches) {
       if (!continuing) lastTime = performance.now();
       frame = requestAnimationFrame(tick);
     }
@@ -125,10 +128,13 @@ export function activateBreath(figure, reducedMotion) {
       mix = target;
     }
     if (mix !== previousMix || bend !== previousBend || (bend !== 0 && pointerX !== previousX)) draw();
-    const progress = clamp((now - pulseStart) / 980);
-    pulse.setAttribute('r', String(10 + 72 * (1 - (1 - progress) ** 2)));
-    pulse.setAttribute('opacity', String(.62 * (1 - progress) ** 2));
-    if (changing || progress < 1) schedule(true);
+    const transit = clamp((now - pulseStart) / 1120);
+    const wave = clamp((now - pulseStart - 460) / 660);
+    pulse.setAttribute('r', String(10 + 60 * (1 - (1 - wave) ** 2)));
+    pulse.setAttribute('opacity', String(.8 * Math.min(wave * 7, 1) * (1 - wave) ** 2));
+    sweep.setAttribute('stroke-dashoffset', String(12 - 112 * transit));
+    sweep.setAttribute('opacity', (Math.sin(Math.PI * transit) ** 2).toFixed(3));
+    if (changing || transit < 1) schedule(true);
   }
 
   const resetMotion = () => {
@@ -137,12 +143,14 @@ export function activateBreath(figure, reducedMotion) {
     pointerTarget = bend = 0;
     pulseStart = -Infinity;
     pulse.setAttribute('opacity', '0');
+    sweep.setAttribute('opacity', '0');
   };
 
   trigger.hidden = false;
   trigger.addEventListener('click', () => {
     signal = !signal;
     trigger.setAttribute('aria-pressed', String(signal));
+    figure.toggleAttribute('data-signal', signal);
     status.textContent = signal ? 'Pola sinyal konseptual ditampilkan.' : 'Aliran napas konseptual ditampilkan.';
     if (reducedMotion.matches) {
       mix = signal ? 1 : restingMix;
@@ -153,19 +161,23 @@ export function activateBreath(figure, reducedMotion) {
     schedule();
   });
 
-  trigger.addEventListener('pointermove', (event) => {
+  stage.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch' || reducedMotion.matches) return;
     const bounds = stage.getBoundingClientRect();
     pointerGoal = clamp((event.clientX - bounds.left) / bounds.width) * 1320;
     pointerTarget = clamp((event.clientY - bounds.top) / bounds.height - .5, -.5, .5) * 74;
     schedule();
   }, { passive: true });
-  trigger.addEventListener('pointerleave', () => { pointerTarget = 0; schedule(); });
+  stage.addEventListener('pointerleave', () => { pointerTarget = 0; schedule(); });
   window.addEventListener('scroll', () => {
     readScroll = true;
     schedule();
   }, { passive: true });
   compact.addEventListener('change', draw);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) resetMotion();
+    else schedule();
+  });
   reducedMotion.addEventListener('change', () => {
     resetMotion();
     mix = signal ? 1 : restingMix;

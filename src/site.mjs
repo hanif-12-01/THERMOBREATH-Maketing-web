@@ -1,5 +1,6 @@
 import { activateExplorer } from './explorer.mjs';
 import { activateBreath } from './breath.mjs';
+import { activateJourney } from './journey-player.mjs';
 
 /**
  * @template {Element} T
@@ -57,3 +58,4 @@ steps.forEach((step, i) => {
 find(flow, '[data-flow-controls]', HTMLElement).hidden = false;
 
 activateExplorer(find(document, '[data-explorer]', HTMLElement), reducedMotion);
+activateJourney(find(document, '[data-journey]', HTMLElement));

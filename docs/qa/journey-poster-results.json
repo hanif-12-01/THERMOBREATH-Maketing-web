@@ -1,0 +1,56 @@
+{
+  "build": "poster",
+  "viewports": [
+    {
+      "width": 360,
+      "height": 844,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 895,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 896,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    }
+  ],
+  "consoleErrors": [],
+  "noJavaScript": "PASS"
+}

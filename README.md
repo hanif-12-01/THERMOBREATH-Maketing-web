@@ -31,20 +31,20 @@ npm run build
 npm run preview
 ```
 
-Buka [beranda lokal](http://127.0.0.1:4173/) atau langsung ke [penjelajah THERMOBREATH](http://127.0.0.1:4173/#thermobreath). Jalankan kembali `npm run build` setelah mengubah source. Hasil build statis tersedia di `dist/`.
+Buka [beranda lokal](http://127.0.0.1:4173/), [The Breath Journey](http://127.0.0.1:4173/#breath-journey), atau [penjelajah THERMOBREATH](http://127.0.0.1:4173/#thermobreath). Jalankan kembali `npm run build` setelah mengubah source. Hasil build statis tersedia di `dist/`. Server preview mendukung HTTP byte range untuk berpindah adegan pada video.
 
 ## Jelajahi situs
 
 | Bagian | Yang bisa dicoba |
 | :--- | :--- |
-| **Napas → sensor → sinyal** | Gerakkan kursor atau sentuh ilustrasi di beranda untuk mengikuti visualisasi napas dan respons sensor. |
-| **Penjelajah perangkat 3D** | Pilih **Buka model 3D** untuk memutar dan memperbesar perangkat, memilih sudut kamera, serta menggeser kontrol pembongkaran dari 0 hingga 100%. |
-| **Inspeksi komponen** | Pilih bagian lewat model, penanda, atau daftar komponen. Saat WebGL atau model tak tersedia, detail tetap bisa dijelajahi lewat poster dan daftar. |
+| **Napas → sensor → sinyal** | Gerakkan kursor di atas ilustrasi atau pilih **Ubah napas jadi sinyal** untuk mengikuti visualisasi respons sensor. |
+| **Penjelajah perangkat 3D** | Pilih **Buka model 3D** untuk orbit, zoom, preset kamera, dan pembongkaran 0–100%. Pilih **Lihat bagian dalam** untuk membuka poster terurai tanpa memuat model. |
+| **Inspeksi komponen** | Sembilan detail bisa dibuka lewat penanda atau daftar, termasuk ruang sensor, jalur gas, dan ESP32/ADC. Pemilihan ikut dibawa dari poster terurai ke 3D dan kembali. |
 | **Teknologi dan sains** | Ikuti lima tahap dari pengambilan sampel hingga penyajian informasi. Buka panel Accuracy untuk melihat benchmark tiga metode klasifikasi pada sembilan kategori S-OH. |
 
-![Penjelajah 3D THERMOBREATH dengan casing, LCD, dan komponen dalam posisi terurai](docs/qa/web-3d-001-exploded.png)
+![Rakitan konseptual THERMOBREATH dalam posisi terurai, dengan ruang sensor dan elektronik terlihat](public/images/product/thermobreath-inside.webp)
 
-**Tampilan lainnya** &nbsp; [Model utuh](docs/qa/web-3d-001-assembled.png) &nbsp;·&nbsp; [Inspeksi komponen](docs/qa/web-3d-001-selected.png) &nbsp;·&nbsp; [Ponsel](docs/qa/web-3d-001-mobile.png) &nbsp;·&nbsp; [Mode poster](docs/qa/web-3d-001-fallback.png)
+**Arsip QA penjelajah versi awal** &nbsp; [Model utuh](docs/qa/web-3d-001-assembled.png) &nbsp;·&nbsp; [Inspeksi komponen](docs/qa/web-3d-001-selected.png) &nbsp;·&nbsp; [Ponsel](docs/qa/web-3d-001-mobile.png) &nbsp;·&nbsp; [Mode poster](docs/qa/web-3d-001-fallback.png)
 
 > **Status riset**
 >
@@ -57,7 +57,7 @@ Situs dibangun dengan **HTML, CSS, dan JavaScript**. Node.js menghasilkan halama
 | Lokasi | Isi |
 | :--- | :--- |
 | [`src/`](src/) | Markup dan konten, gaya responsif, interaksi beranda, penjelajah 3D, dan metadata perakitan. |
-| [`public/models/`](public/models/) | Dua model GLB, termasuk model konseptual dengan 11 grup beranimasi. |
+| [`public/models/`](public/models/) | Dua model GLB, termasuk model konseptual dengan 12 grup beranimasi. |
 | [`public/research/soh-baseline.json`](public/research/soh-baseline.json) | Ringkasan agregat benchmark S-OH pada 1.234 sampel dengan evaluasi stratifikasi 5 fold. |
 | [`docs/3d/`](docs/3d/) | File Blender yang dapat diedit dan [panduan menyiapkan aset untuk web](docs/3d/BLENDER_TO_WEB_ASSET_GUIDE.md). |
 | [`scripts/`](scripts/) · [`docs/qa/`](docs/qa/) | Build, ekspor aset, skrip pengujian, serta tangkapan layar dan hasil QA. |

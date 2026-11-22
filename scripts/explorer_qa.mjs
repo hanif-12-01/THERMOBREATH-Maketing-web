@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { anchorAt } from '../src/explosion.mjs';
+import { model, parts } from '../src/product.mjs';
 
-const [modulePath, executablePath, origin = 'http://127.0.0.1:4173/'] = process.argv.slice(2);
+const [modulePath, executablePath, origin = 'http://127.0.0.1:4173/', output = 'docs/qa/web-3d-001'] = process.argv.slice(2);
 if (!modulePath) throw new Error('Pass an installed Playwright module path');
 const { chromium } = await import(pathToFileURL(modulePath).href);
 const browser = await chromium.launch({
@@ -10,7 +12,6 @@ const browser = await chromium.launch({
 });
 const results = {};
 const errors = [];
-const output = 'docs/qa/web-3d-001';
 const glb = '/models/thermobreath-exploded.glb';
 
 async function open(options = {}) {
@@ -45,6 +46,8 @@ async function shot(page, name) {
 const select = (page, id) => page.locator(`details[data-component="${id}"] summary`);
 const slider = (page) => page.getByRole('slider', { name: 'Tingkat Pembongkaran' });
 const orbit = (page) => page.locator('model-viewer').evaluate((viewer) => viewer.getCameraOrbit());
+const inside = (page) => page.locator('[data-inside-visual]');
+const insideToggle = (page) => page.locator('[data-open-inside]');
 
 async function setProgress(page, value) {
   await slider(page).evaluate((input, percent) => {
@@ -119,10 +122,11 @@ try {
     lcd: element.model.materials.find((material) => material.name.startsWith('lcd_assembly__TB_LCD')).emissiveFactor[2],
   }));
   assert(highlights.mos > .6 && highlights.lcd < .6);
-  await desktop.waitForFunction(() => {
+  const mosAnchor = anchorAt(1, parts.find(({ id }) => id === 'mos_sensor'));
+  await desktop.waitForFunction(([x, y]) => {
     const center = document.querySelector('model-viewer').getCameraTarget();
-    return Math.abs(center.x + .031) < .004 && Math.abs(center.y - .063) < .004;
-  });
+    return Math.abs(center.x - x) < .004 && Math.abs(center.y - y) < .004;
+  }, mosAnchor);
   await shot(desktop, 'selected');
   await desktop.getByRole('button', { name: 'Lihat susunan' }).click();
   await mode(desktop, 'exploded');
@@ -134,19 +138,25 @@ try {
 
   // Click an actual mesh area outside the DOM hotspot buttons.
   await viewer.scrollIntoViewIfNeeded();
-  await desktop.waitForFunction(() => {
+  await desktop.waitForFunction((x) => {
     const target = document.querySelector('model-viewer').getCameraTarget();
-    return Math.abs(target.x - .01013) < .004;
-  });
+    return Math.abs(target.x - x) < .004;
+  }, model.bounds.exploded.center[0]);
+  await viewer.evaluate((element) => element.jumpCameraToGoal());
   const hit = await viewer.evaluate((element) => {
     const rectangle = element.getBoundingClientRect();
     for (let y = 28; y < rectangle.height - 20; y += 5) {
       for (let x = 28; x < rectangle.width - 20; x += 5) {
         const px = rectangle.left + x;
         const py = rectangle.top + y;
-        if (document.elementFromPoint(px, py) instanceof HTMLButtonElement) continue;
         const id = element.materialFromPoint(px, py)?.name.split('__')[0];
-        if (['power_assembly', 'flow_sensor', 'microcontroller', 'temperature_humidity'].includes(id)) return { px, py, id };
+        if (!['power_assembly', 'flow_sensor', 'microcontroller', 'temperature_humidity', 'sensor_chamber'].includes(id)) continue;
+        const clearHit = [[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3]].every(([dx, dy]) => {
+          const target = document.elementFromPoint(px + dx, py + dy);
+          return element.contains(target) && !target.closest('button') &&
+            element.materialFromPoint(px + dx, py + dy)?.name.startsWith(`${id}__`);
+        });
+        if (clearHit) return { px, py, id };
       }
     }
     return null;
@@ -167,8 +177,24 @@ try {
   assert.equal(await viewer.evaluate((element) => element.currentTime), 0);
   await desktop.getByRole('button', { name: 'Kembali ke gambar' }).click();
   assert.equal(await viewer.count(), 0);
+  await insideToggle(desktop).click();
+  await inside(desktop).locator('img').evaluate((image) => image.decode());
+  assert.equal(await inside(desktop).locator('button').count(), parts.length);
+  await inside(desktop).locator('[data-inside-marker="sensor_chamber"]').click();
+  assert(await desktop.locator('#component-sensor_chamber').evaluate((element) => element.open));
+  await shot(desktop, 'inside-poster');
+  await load(desktop);
+  await mode(desktop, 'focusing');
+  assert.equal(await slider(desktop).inputValue(), '100');
+  assert.equal(await desktop.locator('[data-explorer]').getAttribute('data-selected-component'), 'sensor_chamber');
+  await desktop.getByRole('button', { name: 'Kembali ke gambar' }).click();
+  assert(await inside(desktop).isVisible());
+  assert.equal(await inside(desktop).locator('[data-inside-marker="sensor_chamber"]').getAttribute('aria-pressed'), 'true');
+  await insideToggle(desktop).click();
+  assert(await desktop.locator('[data-poster]').isVisible());
   results.desktop = { loadMs, orbitZoomPresets: 'PASS', assemblyAndScrub: 'PASS', selectionHighlightFocus: 'PASS',
-    hotspotAndMeshSelection: 'PASS', rapidActionAndReassembly: 'PASS', closeViewer: 'PASS', lazyGlb: 'PASS' };
+    hotspotAndMeshSelection: 'PASS', rapidActionAndReassembly: 'PASS', closeViewer: 'PASS', lazyGlb: 'PASS',
+    posterHotspotsAnd3DRoundTrip: 'PASS' };
   await desktop.close();
 
   for (const width of [360, 390, 768, 1024, 1440]) {
@@ -202,7 +228,8 @@ try {
   await mobile.waitForFunction(() => document.querySelector('#explosion-progress').value === '100');
   await mobile.getByRole('button', { name: 'Lihat susunan' }).tap();
   await mode(mobile, 'exploded');
-  await mobile.waitForFunction(() => Math.abs(document.querySelector('model-viewer').getCameraTarget().x - .01013) < .004);
+  await mobile.waitForFunction((x) => Math.abs(document.querySelector('model-viewer').getCameraTarget().x - x) < .004,
+    model.bounds.exploded.center[0]);
   await mobile.locator('#product-viewport').scrollIntoViewIfNeeded();
   await mobile.waitForFunction(() => document.querySelectorAll('model-viewer .model-marker:not([hidden])').length >= 2);
   const accessibility = await mobile.locator('[data-explorer]').ariaSnapshot();
@@ -211,7 +238,13 @@ try {
   await shot(mobile, 'mobile');
   await mobile.getByRole('button', { name: 'Perangkat Utuh', exact: true }).tap();
   await mode(mobile, 'assembled');
-  results.mobile = { touchControls: 'PASS', cpuThrottling: '4x' };
+  await mobile.getByRole('button', { name: 'Kembali ke gambar' }).tap();
+  await insideToggle(mobile).tap();
+  await inside(mobile).locator('[data-inside-marker="sample_path"]').tap();
+  assert(await mobile.locator('#component-sample_path').evaluate((element) => element.open));
+  assert(await select(mobile, 'sample_path').evaluate((element) => element === document.activeElement));
+  await shot(mobile, 'inside-mobile');
+  results.mobile = { touchControls: 'PASS', posterHotspotTap: 'PASS', cpuThrottling: '4x' };
   await mobile.close();
 
   const fallback = await open({ viewport: { width: 1024, height: 900 } });
@@ -227,6 +260,8 @@ try {
   await fallback.getByRole('button', { name: 'Samping', exact: true }).click();
   await fallback.locator('[data-poster]').evaluate((img) => img.decode());
   await select(fallback, 'mos_sensor').click();
+  assert(await inside(fallback).isVisible());
+  assert.equal(await inside(fallback).locator('[data-inside-marker="mos_sensor"]').getAttribute('aria-pressed'), 'true');
   await shot(fallback, 'fallback');
   results.noWebGL = 'PASS';
   await fallback.close();
@@ -237,7 +272,9 @@ try {
   await load(incomplete);
   assert(!(await incomplete.getByRole('button', { name: 'Bongkar Perangkat' }).isVisible()));
   assert(await incomplete.getByRole('button', { name: 'Perbesar model' }).isVisible());
-  await incomplete.getByText(/Tampilan terurai menunggu aset/).waitFor();
+  await insideToggle(incomplete).click();
+  assert(await inside(incomplete).isVisible());
+  assert.equal(await incomplete.locator('model-viewer').count(), 0);
   results.assembledOnlyGlb = 'PASS';
   await incomplete.close();
 
@@ -259,12 +296,16 @@ try {
   await failedRequest.getByRole('button', { name: 'Buka model 3D' }).click();
   await failedRequest.getByText(/Model 3D tidak tersedia/).waitFor();
   assert(await failedRequest.locator('[data-poster]').isVisible());
+  await insideToggle(failedRequest).click();
+  assert(await inside(failedRequest).isVisible());
   assert.deepEqual(failedErrors, []);
   results.http404Fallback = 'PASS';
   await failedRequest.close();
 
   const staticPage = await open({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   await staticPage.goto(`${origin}#thermobreath`);
+  await staticPage.locator('.inside-disclosure summary').click();
+  assert(await staticPage.locator('.inside-disclosure img').isVisible());
   await select(staticPage, 'mos_sensor').click();
   assert(await staticPage.locator('details[data-component="mos_sensor"]').evaluate((element) => element.open));
   assert(await staticPage.locator('[data-poster]').isVisible());

@@ -7,6 +7,7 @@ from math import pi
 from pathlib import Path
 
 import bpy
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 
@@ -62,19 +63,22 @@ rear = group("casing_back", (0, .018, 0), (-.110, .052, 0), (0, .52))
 carrier = group("core_carrier", (0, -.008, 0), (.004, .008, 0), (.28, .78))
 cup = group("mouthpiece", (-.043, -.002, .038), (-.030, -.023, .079), (.16, .92),
             (-.063, -.019, .038), (-.78, -.62, 0))
-lcd = group("lcd_assembly", (0, -.023, .019), (.137, -.040, .012), (.09, .76),
+lcd = group("lcd_assembly", (0, -.023, .019), (.151, -.040, .012), (.09, .76),
             (0, -.0242, .026), (0, -1, 0))
-mos = group("mos_sensor", (-.011, .004, .035), (-.020, .054, .026), (.30, 1),
-            (-.011, .013, .037))
-environment = group("temperature_humidity", (.012, .003, .042), (.029, .039, .040), (.39, .98),
-                    (.012, .0075, .042))
-flow = group("flow_sensor", (-.012, .004, .010), (-.049, .043, -.006), (.36, .97),
+mos = group("mos_sensor", (-.008, .004, .035), (-.023, .056, .026), (.34, 1),
+            (-.008, .010, .037))
+environment = group("temperature_humidity", (.012, .003, .042), (.054, .039, .072), (.39, .98),
+                    (.012, .0084, .042))
+flow = group("flow_sensor", (-.012, .004, .010), (-.046, .049, -.028), (.36, .97),
              (-.012, .014, .010))
-controller = group("microcontroller", (.001, .001, -.014), (.030, .043, .007), (.42, 1),
+controller = group("microcontroller", (.001, .001, -.014), (.048, .054, -.023), (.42, 1),
                    (.001, .009, -.013))
-power = group("power_assembly", (0, .006, -.044), (-.026, .049, -.030), (.44, .99),
+power = group("power_assembly", (0, .006, -.044), (-.021, .049, -.044), (.44, .99),
               (0, .016, -.045))
-duct = group("sample_path", (-.019, .002, .029), (-.008, .025, -.002), (.41, .93))
+duct = group("sample_path", (-.019, .002, .029), (-.031, .041, -.005), (.41, .93),
+             (-.024, .015, .029))
+chamber = group("sensor_chamber", (.001, .005, .038), (.030, .039, .047), (.28, .95),
+                (.001, .013, .044))
 
 for obj in list(scene.objects):
     name = obj.name
@@ -82,7 +86,7 @@ for obj in list(scene.objects):
         continue
     if "Mouth" in name:
         target = cup
-    elif any(part in name for part in ("LCD", "Bezel")):
+    elif any(part in name for part in ("LCD", "Bezel", "Button", "PowerSymbol")):
         target = lcd
     elif any(part in name for part in ("BlueRearPanel", "RearSeam", "Grip")):
         target = rear
@@ -159,6 +163,9 @@ deep = material("Laminated navy", (.018, .035, .066), .04)
 polymer = material("Frost polymer", (.54, .68, .82))
 teal = material("Flow guide", (.045, .36, .55), .03, .20, .52)
 brass = material("Contact alloy", (.52, .31, .104), .62)
+chamber_cover = material("Chamber cover", (.36, .72, .85), .08, .25, .26)
+inlet_blue = material("Sample inlet accent", (.035, .44, .71), .22)
+outlet_teal = material("Sample outlet accent", (.042, .56, .59), .18)
 
 block("Internal carrier cradle", (0, -.008, 0), (.048, .005, .111), .0023, polymer, carrier)
 for x in (-.021, .021):
@@ -166,11 +173,22 @@ for x in (-.021, .021):
     for z in (-.043, .044):
         cylinder("Carrier stud", (x, -.004, z), .0024, .004, steel, carrier)
 
-block("MOS conceptual seat", (-.011, .0035, .037), (.020, .005, .022), .0015, blue, mos)
-cylinder("MOS illustration", (-.011, .008, .037), .0074, .007, steel, mos)
-cylinder("MOS perforated surface", (-.011, .012, .037), .0062, .0015, deep, mos)
-for x, z in [(-.011, .037), (-.0145, .037), (-.0075, .037), (-.011, .0335), (-.011, .0405)]:
-    cylinder("MOS perforation detail", (x, .0129, z), .00063, .0005, brass, mos)
+block("Conceptual sensing chamber base", (.001, .0015, .039), (.033, .0035, .034), .0017, blue, chamber)
+for x in (-.014, .016):
+    block("Chamber perimeter wall", (x, .006, .039), (.003, .009, .031), .0012, polymer, chamber)
+for z in (.023, .055):
+    block("Chamber end wall", (.001, .006, z), (.031, .009, .003), .0012, polymer, chamber)
+block("Translucent chamber lid", (.001, .0116, .039), (.033, .002, .034), .0015, chamber_cover, chamber)
+for x in (-.013, .015):
+    for z in (.026, .052):
+        cylinder("Chamber fastener illustration", (x, .013, z), .0012, .0013, silver, chamber)
+
+block("MOS array carrier illustration", (-.008, .004, .037), (.012, .0024, .027), .0012, blue, mos)
+for z in (.0285, .037, .0455):
+    block("Illustrative MOS package", (-.008, .0068, z), (.0065, .0032, .0058), .0007, silver, mos)
+    cylinder("MOS package aperture", (-.008, .0086, z), .0013, .0006, deep, mos)
+    for x in (-.012, -.004):
+        block("MOS package contact", (x, .0062, z), (.0014, .0012, .0036), .00025, brass, mos)
 
 block("Environment sensor substrate", (.012, .003, .042), (.0148, .004, .016), .001, blue, environment)
 block("Environment sensor casing", (.012, .006, .042), (.011, .004, .011), .0011, silver, environment)
@@ -183,35 +201,48 @@ for x in (-.021, -.003):
     block("Flow fixture", (x, .012, .010), (.0027, .006, .011), .0007, blue, flow)
 
 block("Control board illustration", (.001, .001, -.014), (.033, .005, .028), .001, blue, controller)
-block("Control module illustration", (.001, .006, -.013), (.015, .005, .014), .0011, deep, controller)
-for x in (-.008, .010):
-    for z in (-.0185, -.0158, -.013, -.0102, -.0075):
-        block("Control contacts", (x, .005, z), (.0039, .0014, .0010), .00022, brass, controller)
+block("ESP32 module illustration", (-.003, .0046, -.011), (.016, .0024, .019), .001, deep, controller)
+block("Module shield illustration", (-.003, .0069, -.014), (.012, .0026, .012), .0008, silver, controller)
+for z in (-.0050, -.0032):
+    block("Antenna trace illustration", (-.003, .006, z), (.009, .0004, .0007), .00016, brass, controller)
+block("ADC stage illustration", (.010, .0052, -.018), (.0062, .0038, .007), .0006, deep, controller)
+for x in (.006, .014):
+    for z in (-.020, -.018, -.016):
+        block("ADC contact illustration", (x, .0042, z), (.0018, .0012, .00085), .00018, brass, controller)
 for x in (-.012, .014):
     cylinder("Control board mount", (x, .004, -.024), .0014, .002, silver, controller)
 
-block("Power module concept", (0, .006, -.044), (.037, .016, .023), .0035, silver, power)
-block("Power module wrap", (0, .014, -.044), (.032, .0024, .018), .0010, deep, power)
-for x in (-.009, -.004, .001):
-    block("Power illustration marks", (x, .0155, -.042), (.0025, .0006, .008), .00025, teal, power)
+block("Power module concept", (-.005, .006, -.044), (.027, .016, .023), .0035, silver, power)
+block("Power module wrap", (-.005, .014, -.044), (.023, .0024, .018), .0010, deep, power)
+block("Regulator board illustration", (.014, .009, -.044), (.010, .004, .018), .001, blue, power)
+block("Regulator package illustration", (.014, .0128, -.043), (.006, .004, .007), .0006, deep, power)
+for z in (-.049, -.037):
+    block("Regulator contacts", (.014, .012, z), (.005, .0015, .0025), .0003, brass, power)
 block("Power connector concept", (.018, .008, -.044), (.005, .006, .006), .001, brass, power)
 
-curve = bpy.data.curves.new("Concept sample routing", "CURVE")
-curve.dimensions = "3D"
-curve.resolution_u = 6
-curve.bevel_resolution = 3
-curve.bevel_depth = .0017
-spline = curve.splines.new("BEZIER")
-sample_points = [(-.032, -.002, .037), (-.024, .004, .037), (-.018, .011, .032),
-                 (-.021, .013, .019), (-.024, .012, .010)]
-spline.bezier_points.add(len(sample_points) - 1)
-for point, coordinate in zip(spline.bezier_points, sample_points):
-    point.co = coordinate
-    point.handle_left_type = point.handle_right_type = "AUTO"
-guide = bpy.data.objects.new("Conceptual breath route", curve)
-assembly.objects.link(guide)
-curve.materials.append(teal)
-parent(guide, duct)
+
+def route(name, coordinates, accent):
+    curve = bpy.data.curves.new(name, "CURVE")
+    curve.dimensions = "3D"
+    curve.resolution_u = 6
+    curve.bevel_resolution = 3
+    curve.bevel_depth = .00155
+    spline = curve.splines.new("BEZIER")
+    spline.bezier_points.add(len(coordinates) - 1)
+    for point, coordinate in zip(spline.bezier_points, coordinates):
+        point.co = coordinate
+        point.handle_left_type = point.handle_right_type = "AUTO"
+    guide = bpy.data.objects.new(name, curve)
+    assembly.objects.link(guide)
+    curve.materials.append(accent)
+    parent(guide, duct)
+
+
+route("Illustrative gas in", [(-.033, -.002, .037), (-.026, .010, .032),
+                             (-.024, .012, .014), (-.017, .011, .012),
+                             (-.013, .010, .025), (-.009, .009, .032)], inlet_blue)
+route("Illustrative gas out", [(.012, .010, .041), (.021, .011, .039),
+                              (.023, .014, .031), (.025, .014, .020)], outlet_teal)
 
 
 def web_vector(xyz):
@@ -237,6 +268,35 @@ def mesh_bounds():
     upper = [max(point[axis] for point in converted) for axis in range(3)]
     return {"center": [round((low + high) / 2, 5) for low, high in zip(lower, upper)],
             "size": [round(high - low, 5) for low, high in zip(lower, upper)]}
+
+
+def render_poster():
+    scene.frame_set(100)
+    center_x, center_y, center_z = exploded["center"]
+    target = Vector((center_x, -center_z, center_y))
+    camera = scene.camera
+    camera.location = target + Vector((.10, .78, .16))
+    camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.type = "ORTHO"
+    camera.data.ortho_scale = .412
+    scene.render.resolution_x, scene.render.resolution_y = 900, 650
+    scene.render.resolution_percentage = 100
+    scene.render.film_transparent = True
+    scene.cycles.samples = 24
+    scene.cycles.use_denoising = True
+    scene.render.image_settings.file_format = "WEBP"
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.image_settings.quality = 90
+    scene.render.filepath = str(root / "public/images/product/thermobreath-inside.webp")
+
+    bpy.context.view_layer.update()
+    anchors = {}
+    for name, (_, _, offset, _, anchor, _) in groups.items():
+        if anchor:
+            point = world_to_camera_view(scene, camera, Vector(anchor) + offset)
+            anchors[name] = [round(point.x * 100, 2), round((1 - point.y) * 100, 2)]
+    bpy.ops.render.render(write_still=True)
+    return {"width": scene.render.resolution_x, "height": scene.render.resolution_y, "anchors": anchors}
 
 
 for name, (obj, pivot, offset, window, _, _) in groups.items():
@@ -328,6 +388,7 @@ metadata = {
         for name, (_obj, _base, offset, window, anchor, normal) in groups.items() if anchor
     },
 }
+metadata["poster"] = render_poster()
 (root / "src/assembly.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 print("EXPORT", len(raw), "bytes,", triangles, "triangles,", len(gltf["meshes"]), "meshes,", len(animated_nodes), "animated groups")
 print("BOUNDS", json.dumps(metadata["bounds"]))

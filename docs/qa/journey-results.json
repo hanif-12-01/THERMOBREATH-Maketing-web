@@ -1,0 +1,81 @@
+{
+  "build": "video",
+  "viewports": [
+    {
+      "width": 360,
+      "height": 844,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 768,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 895,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 896,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 1024,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "overflow": 0,
+      "mediaBeforeIntent": [],
+      "posterReady": true
+    }
+  ],
+  "consoleErrors": [],
+  "mobileChapterTap": "PASS",
+  "player": {
+    "controls": true,
+    "autoplay": false,
+    "duration": 54,
+    "inline": true,
+    "fullscreen": true,
+    "firstPlayMs": 302,
+    "keyboardPlayPauseResume": "PASS",
+    "keyboardChapterSeek": "PASS",
+    "chapterChecks": [
+      0.023,
+      9.025,
+      18.038,
+      27.015,
+      36.034,
+      45.042
+    ],
+    "captionCueCount": 7,
+    "fullscreenPlayback": "PASS",
+    "keyboardReplay": "PASS",
+    "explorerAnchor": "PASS"
+  },
+  "loadingStatus": "PASS",
+  "missingMedia": "PASS",
+  "noJavaScript": "PASS"
+}

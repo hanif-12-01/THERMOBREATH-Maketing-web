@@ -1,0 +1,29 @@
+WEBVTT
+
+00:00:00.700 --> 00:00:08.600
+Saat kesehatan pernapasan menjadi perhatian,
+setiap informasi dari napas membuka peluang baru untuk dipelajari.
+
+00:00:09.700 --> 00:00:17.600
+THERMOBREATH adalah konsep E-Nose berbasis AI
+untuk mempelajari respons sensor terhadap senyawa dalam napas.
+
+00:00:18.700 --> 00:00:22.300
+Dalam simulasi ini, sampel napas diarahkan
+melalui mouthpiece.
+
+00:00:22.300 --> 00:00:26.600
+Respons sensor terhadap campuran gas
+dicatat sebagai data.
+
+00:00:27.700 --> 00:00:35.600
+Sensor MOS merespons campuran gas.
+Data suhu, kelembapan, dan aliran memberi konteks tambahan.
+
+00:00:36.700 --> 00:00:44.600
+Software memeriksa kualitas sinyal dan mengekstrak fitur
+untuk mengembangkan serta mengevaluasi metode machine learning.
+
+00:00:45.700 --> 00:00:53.600
+Aethera memadukan sains biomedis, rekayasa, dan kecerdasan buatan
+untuk meneliti teknologi kesehatan pernapasan.

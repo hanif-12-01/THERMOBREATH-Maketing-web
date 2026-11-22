@@ -10,14 +10,14 @@ export const site = {
 };
 
 export const navigation = [
-  ['Beranda', 'home'], ['THERMOBREATH', 'thermobreath'], ['Teknologi', 'technology'],
+  ['Beranda', 'home'], ['THERMOBREATH', 'thermobreath'], ['Film', 'breath-journey'], ['Teknologi', 'technology'],
   ['Aplikasi', 'applications'], ['Progres', 'progress'], ['Tim', 'team'], ['Kontak', 'contact'],
 ];
 
 export const stages = [
-  ['Napas', 'Pengambilan sampel', 'Mouthpiece mengarahkan hembusan napas ke jalur sampel yang masih dirancang.', 'wind'],
+  ['Napas', 'Pengambilan sampel', 'Mouthpiece mengarahkan hembusan ke ruang sensor. Sensor aliran direncanakan untuk memberi konteks tentang laju alir sampel.', 'wind'],
   ['Sensor', 'Respons sensor', 'Sensor metal oxide semiconductor (MOS) merespons campuran gas. Suhu, kelembapan, dan aliran membantu memberi konteks pada respons.', 'sensor'],
-  ['Sinyal', 'Pengolahan sinyal', 'Pipeline riset memeriksa kelengkapan dan mutu sinyal, menyiapkannya, lalu mengekstrak karakteristik seperti perubahan respons.', 'wave'],
+  ['Sinyal', 'Pengolahan sinyal', 'Pada rancangan perangkat, ADC mengubah sinyal analog menjadi data digital untuk dikumpulkan ESP32. Pipeline riset memeriksa mutu data dan mengekstrak karakteristik seperti perubahan respons.', 'wave'],
   ['AI', 'Analisis pola', 'Metode machine learning seperti XGBoost akan dievaluasi pada data berlabel yang sesuai. Eksperimen yang sudah berjalan memakai data nonpneumonia.', 'chip'],
   ['Informasi', 'Antarmuka digital', 'LCD dan antarmuka IoT dirancang menyajikan informasi pengukuran dan status sistem. Informasi klinis memerlukan evaluasi tersendiri.', 'screen'],
 ];

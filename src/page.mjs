@@ -1,6 +1,7 @@
 import { site, navigation, stages, pillars, markets, milestones, team, faq } from './content.mjs';
-import { model, views, parts } from './product.mjs';
+import { assemblyPoster, model, views, parts } from './product.mjs';
 import { renderBreath } from './breath.mjs';
+import { renderJourney } from './journey-section.mjs';
 import benchmark from '../public/research/soh-baseline.json' with { type: 'json' };
 
 const paths = {
@@ -37,6 +38,25 @@ const air = `<svg class="airlines" viewBox="0 0 700 470" fill="none" preserveAsp
 
 const trace = `<svg viewBox="0 0 420 126" preserveAspectRatio="none" class="trace" aria-hidden="true"><path d="M0 92C40 94 55 97 73 89S104 70 114 78 141 108 159 83 182 13 202 28 213 93 235 82 266 18 281 36 316 103 341 79 369 62 383 70 402 85 420 69"/><path d="M0 99C49 104 73 110 110 91S146 71 177 92 212 94 236 61 274 68 307 83 351 97 374 84 396 78 420 83"/></svg>`;
 
+function renderAssemblyPoster(interactive) {
+  const { path, alt, width, height, anchors } = assemblyPoster;
+  return `<div class="inside-visual" ${interactive ? 'data-inside-visual hidden' : ''}>
+    <img src="${path}" alt="${alt}" width="${width}" height="${height}" loading="lazy" decoding="async">
+    <svg class="inside-leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      ${parts.map(({ id, callout: [x, y] }) => {
+        const [ax, ay] = anchors[id];
+        return `<line data-leader="${id}" x1="${x}" y1="${y}" x2="${ax}" y2="${ay}"/>`;
+      }).join('')}
+    </svg>
+    ${parts.map(({ id, name, callout: [x, y] }, i) => {
+      const position = `style="--x:${x}%;--y:${y}%"`;
+      return interactive
+        ? `<button type="button" class="inside-marker" ${position} data-inside-marker="${id}" aria-controls="component-${id}" aria-label="${i + 1}. ${name}" aria-pressed="false"><span aria-hidden="true">${i + 1}</span></button>`
+        : `<span class="inside-marker" ${position} aria-hidden="true"><span>${i + 1}</span></span>`;
+    }).join('')}
+  </div>`;
+}
+
 function renderBenchmark() {
   const percent = new Intl.NumberFormat('id-ID', { style: 'percent', minimumFractionDigits: 2 });
   const count = new Intl.NumberFormat('id-ID').format(benchmark.samples);
@@ -65,7 +85,8 @@ function renderBenchmark() {
   </details>`;
 }
 
-export function renderPage() {
+export function renderPage(journeyMedia) {
+  const assetVersion = journeyMedia?.assetRevision ? `?v=${journeyMedia.assetRevision}` : '';
   const social = site.origin ? new URL('/images/social.webp', site.origin).href : './images/social.webp';
   const menu = navigation.map(([label, id]) => `<a href="#${id}">${label}</a>`).join('');
   return `<!doctype html>
@@ -87,9 +108,9 @@ export function renderPage() {
   ${site.origin ? `<link rel="canonical" href="${site.origin}"><meta property="og:url" content="${site.origin}">` : ''}
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./assets/site.css">
+  <link rel="stylesheet" href="./assets/site.css${assetVersion}">
   <noscript><style>@media (max-width: 895px) { .navigation { display: flex; position: static; flex-wrap: wrap; padding: 0; box-shadow: none; border: 0; } }</style></noscript>
-  <script type="module" src="./assets/site.mjs"></script>
+  <script type="module" src="./assets/site.mjs${assetVersion}"></script>
   <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: site.name, ...(site.origin && { url: site.origin }) })}</script>
 </head>
 <body>
@@ -106,25 +127,25 @@ export function renderPage() {
     <section class="hero" id="home" aria-labelledby="hero-title">
       <div class="shell hero-layout">
         <div class="hero-copy">
-          ${eyebrow('Inovasi teknologi kesehatan')}
+          ${eyebrow('Riset teknologi napas')}
           <h1 id="hero-title">Membaca napas.<br><em>Membuka kemungkinan.</em></h1>
           <div class="hero-info">
-            <p>Aethera memperkenalkan <strong>THERMOBREATH</strong>, konsep E-Nose berbasis AI untuk meneliti pendekatan skrining awal pneumonia melalui pola respons sensor terhadap senyawa dalam napas.</p>
+            <p>Setiap hembusan membawa campuran senyawa. Aethera merancang <strong>THERMOBREATH</strong>, E-Nose portabel yang menerjemahkan respons sensor menjadi sinyal untuk riset skrining awal pneumonia.</p>
             <div class="actions">${link('Jelajahi THERMOBREATH', '#thermobreath')}${link('Diskusikan kolaborasi', '#contact', 'secondary')}</div>
           </div>
         </div>
         <figure class="breath-figure" data-breath>
           <div class="breath-stations" aria-hidden="true">
-            <span>Napas</span><span>Sensor</span><span>Sinyal</span>
+            <span>Hembusan napas</span><span>Sensor</span><span>Respons sinyal</span>
           </div>
           <div class="breath-stage" data-breath-stage>
             ${renderBreath()}
-            <button class="breath-trigger" type="button" aria-pressed="false" aria-controls="breath-art" aria-describedby="breath-caption" hidden>
-              <span>${icon('wave')} <span>Ubah napas jadi sinyal</span></span>
-            </button>
           </div>
-          <figcaption id="breath-caption">Visualisasi konseptual napas, sensor, dan sinyal.</figcaption>
-          <span class="visually-hidden" data-breath-status role="status"></span>
+          <figcaption>
+            <span id="breath-caption">Visualisasi konseptual</span>
+            <button class="breath-trigger" type="button" aria-pressed="false" aria-controls="breath-art" aria-describedby="breath-caption" hidden>${icon('wave')} Ubah napas jadi sinyal</button>
+            <span class="visually-hidden" data-breath-status role="status"></span>
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -144,25 +165,28 @@ export function renderPage() {
 
     <section class="tinted section" id="thermobreath" aria-labelledby="product-title">
       <div class="shell">
-        ${title('Perangkat unggulan Aethera', 'product-title', productWord, 'Jelajahi rancangan THERMOBREATH secara interaktif. Putar perangkat, lihat susunan konseptual komponennya, dan pahami bagaimana setiap bagian mendukung sistem E-Nose.')}
-        <p class="architecture-note" id="explorer-note">Conceptual Product Architecture — Hardware Configuration Under Development.</p>
+        ${title('Konsep perangkat E-Nose', 'product-title', productWord, 'Dari corong napas ke ruang sensor hingga layar. Putar perangkat atau buka susunan terurai untuk melihat peran setiap komponen.')}
         <div class="explorer" data-explorer data-model="${model.path}" data-runtime="${model.runtime}" data-model-label="${model.label}" data-animation="${model.animation}" data-bounds='${JSON.stringify(model.bounds)}' aria-describedby="explorer-note">
           <div class="stage">
-            <div class="panel-top"><h3>Explore Inside THERMOBREATH</h3><span class="viewer-mode" data-mode-label>Perangkat utuh</span></div>
+            <div class="panel-top"><h3>Penjelajah perangkat</h3><span class="viewer-mode" data-mode-label>Tampilan luar</span></div>
             <div class="viewport" id="product-viewport">
               <div class="viewport-grid" aria-hidden="true"></div>
               <div class="assembly-axis" aria-hidden="true"></div>
               ${image(views[0], 'class="poster" data-poster loading="lazy"')}
               <div class="poster-markers" data-markers hidden>
-                ${parts.map((part, i) => part.marker ? `<button class="marker" type="button" style="--x:${part.marker[0]}%;--y:${part.marker[1]}%" data-marker="${i}" aria-label="${i + 1}. ${part.name}">${i + 1}</button>` : '').join('')}
+                ${parts.map((part, i) => part.marker ? `<button class="marker" type="button" style="--x:${part.marker[0]}%;--y:${part.marker[1]}%" data-marker="${i}" data-component="${part.id}" aria-controls="component-${part.id}" aria-label="${i + 1}. ${part.name}">${i + 1}</button>` : '').join('')}
               </div>
+              ${renderAssemblyPoster(true)}
             </div>
             <div class="explorer-controls" data-controls hidden>
               <div class="viewbar">
                 <div class="view-options" role="group" aria-label="Sudut perangkat">
                   ${views.map(({ id, label, orbit, image: source, alt }, i) => `<button type="button" data-view="${id}" data-orbit="${orbit}" data-image="${source}" data-alt="${alt}" aria-pressed="${i === 0}" aria-controls="product-viewport">${label}</button>`).join('')}
                 </div>
-                <button type="button" class="load-model" data-load aria-controls="product-viewport">${icon('cube')}<span>Buka model 3D</span></button>
+                <div class="viewer-actions">
+                  <button type="button" class="small-control" data-open-inside aria-controls="product-viewport">Lihat bagian dalam</button>
+                  <button type="button" class="load-model" data-load aria-controls="product-viewport">${icon('cube')}<span>Buka model 3D</span></button>
+                </div>
                 <div class="camera-tools" data-camera-tools hidden>
                   <div class="zoom-controls" role="group" aria-label="Zoom perangkat">
                     <button type="button" data-zoom="out" aria-label="Perkecil model">−</button>
@@ -184,25 +208,35 @@ export function renderPage() {
               </div>
               <p class="viewer-status" data-viewer-status role="status"></p>
             </div>
+            <noscript>
+              <details class="inside-disclosure">
+                <summary>Lihat bagian dalam <span class="plus" aria-hidden="true"></span></summary>
+                ${renderAssemblyPoster(false)}
+              </details>
+            </noscript>
           </div>
           <div class="components">
             <div class="panel-top"><h3>Komponen utama</h3></div>
             <div class="component-list">
-              ${parts.map(({ id, name, label, text, role, anchor, normal, offset, window, orbit, internal }, i) => `<details class="part" data-part="${i}" data-component="${id}" data-geometry='${JSON.stringify({ anchor, normal, offset, window, orbit, internal })}' name="parts">
+              ${parts.map(({ id, name, label, text, role, anchor, normal, offset, window, orbit, internal }, i) => `<details class="part" id="component-${id}" data-part="${i}" data-component="${id}" data-geometry='${JSON.stringify({ anchor, normal, offset, window, orbit, internal })}' name="parts">
                 <summary><span class="part-number" aria-hidden="true">${i + 1}</span><span>${name}</span><span class="plus" aria-hidden="true"></span></summary>
                 <div class="part-copy"><span>${label}</span><p>${text}</p><p>${role}</p></div>
               </details>`).join('')}
             </div>
-            <p class="panel-note">Visualisasi internal bersifat ilustratif. Konfigurasi hardware masih dalam pengembangan.</p>
+            <p class="panel-note" id="explorer-note">Susunan internal bersifat ilustratif. Tata letak dan pilihan komponen masih dalam pengembangan.</p>
           </div>
         </div>
-        <div class="device-notes">
-          <div>${icon('cube')}<div><h3>Casing &amp; ergonomi</h3><p>Bentuk genggam untuk dievaluasi pada prototipe fisik.</p></div></div>
-          <div>${icon('wind')}<div><h3>Ventilasi</h3><p>Area ventilasi eksterior untuk rancangan sirkulasi perangkat.</p></div></div>
-          <div>${icon('sensor')}<div><h3>Tombol operasi</h3><p>Kontrol fisik untuk mengawali pengambilan sampel.</p></div></div>
+        <div class="device-flow">
+          <p><strong>Jalur sampel</strong><span>Mouthpiece → sensor aliran → ruang sensor → jalur keluar</span></p>
+          <div class="device-flow-links">
+            <a class="text-link" href="#technology">Ikuti alur sinyal ${icon('arrow')}</a>
+            <a class="text-link" href="#breath-journey">Lihat simulasi penggunaan ${icon('arrow')}</a>
+          </div>
         </div>
       </div>
     </section>
+
+    ${renderJourney(journeyMedia)}
 
     <section class="section shell" id="technology" aria-labelledby="tech-title">
       ${title('Teknologi & sains', 'tech-title', 'Dari napas ke informasi.', 'Lima tahap menjelaskan rancangan THERMOBREATH dan pekerjaan riset di baliknya.')}
@@ -214,7 +248,7 @@ export function renderPage() {
         </div>
       </div>
       <div class="science-grid">
-        <article class="info-panel"><h3>Alur sistem</h3><p class="architecture">Napas <span>→</span> MOS / suhu / kelembapan / aliran <span>→</span> Pengolahan sinyal <span>→</span> Ekstraksi fitur <span>→</span> Riset AI <span>→</span> Antarmuka digital</p><p>Respons MOS dipengaruhi campuran gas dan kondisi sampel. Data berlabel yang sesuai diperlukan untuk mengevaluasi keterkaitan pola dengan kondisi klinis.</p><a href="#progress" class="text-link">Lihat status riset ${icon('arrow')}</a></article>
+        <article class="info-panel"><h3>Alur sistem</h3><p class="architecture">Napas <span>→</span> Ruang sensor <span>→</span> ADC dan ESP32 <span>→</span> Pengolahan sinyal <span>→</span> Riset AI <span>→</span> Antarmuka digital</p><p>Respons MOS dipengaruhi campuran gas dan kondisi sampel. Data berlabel yang sesuai diperlukan untuk mengevaluasi keterkaitan pola dengan kondisi klinis.</p><a href="#progress" class="text-link">Lihat status riset ${icon('arrow')}</a></article>
         <article class="info-panel signal-ui"><h3>Tampilan LCD &amp; pemantauan</h3><div class="screen-demo"><span>THERMOBREATH / DATA SENSOR</span>${trace}<span>Contoh visualisasi sinyal</span></div><p><strong>Concept UI — Simulated Data — Not for Clinical Use.</strong> ${disclosure}</p></article>
       </div>
       ${renderBenchmark()}

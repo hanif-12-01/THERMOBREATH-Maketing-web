@@ -34,7 +34,7 @@ test('GLB matches the registry and all hotspot tracks at start, middle and end',
   assert.equal(glb.animations.length, 1);
   assert.equal(clip.name, model.animation);
   const root = glb.nodes.find((node) => node.name === 'THERMOBREATH_ROOT');
-  assert.equal(root.children.length, 11);
+  assert.equal(root.children.length, 12);
   assert(glb.images.length > 0);
   assert(glb.meshes.every(({primitives}) => primitives.every((item) => item.attributes.NORMAL !== undefined)));
   function sample(accessor, index) {

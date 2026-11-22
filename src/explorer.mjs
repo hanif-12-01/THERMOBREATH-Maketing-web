@@ -23,8 +23,10 @@ const modeLabels = {
 /** @param {HTMLElement} explorer @param {MediaQueryList} reducedMotion */
 export function activateExplorer(explorer, reducedMotion) {
   const viewport = explorer.querySelector('.viewport');
-  const poster = viewport.querySelector('img');
+  const poster = /** @type {HTMLImageElement} */ (viewport.querySelector('[data-poster]'));
   const posterMarkers = /** @type {HTMLElement} */ (explorer.querySelector('[data-markers]'));
+  const insideVisual = /** @type {HTMLElement} */ (explorer.querySelector('[data-inside-visual]'));
+  const insideButton = /** @type {HTMLButtonElement} */ (explorer.querySelector('[data-open-inside]'));
   const controls = /** @type {HTMLElement} */ (explorer.querySelector('[data-controls]'));
   const cameraTools = /** @type {HTMLElement} */ (explorer.querySelector('[data-camera-tools]'));
   const assemblyControls = /** @type {HTMLElement} */ (explorer.querySelector('[data-assembly-controls]'));
@@ -51,6 +53,7 @@ export function activateExplorer(explorer, reducedMotion) {
     cameraPreset: views[0].dataset.view, goal: /** @type {number | null} */ (null),
   };
   let staticView = views[0];
+  let showingInside = false;
   /** @type {ModelViewer | undefined} */
   let viewer;
   let canExplode = false;
@@ -75,7 +78,7 @@ export function activateExplorer(explorer, reducedMotion) {
     const mode = assemblyMode(state.progress, state.selectedComponent, state.goal);
     explorer.dataset.mode = mode;
     explorer.dataset.selectedComponent = state.selectedComponent ?? '';
-    modeLabel.textContent = modeLabels[mode];
+    modeLabel.textContent = viewer ? modeLabels[mode] : showingInside ? 'Ilustrasi terurai' : 'Tampilan luar';
     const progress = Math.round(state.progress * 100);
     range.value = String(progress);
     percentage.textContent = `${progress}%`;
@@ -84,13 +87,19 @@ export function activateExplorer(explorer, reducedMotion) {
       'Susun Kembali' : 'Bongkar Perangkat';
     assembled.disabled = state.progress === 0 && state.goal === null && !state.selectedComponent;
     overview.hidden = !state.selectedComponent;
-    for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.view === state.cameraPreset));
+    insideButton.hidden = canExplode;
+    insideButton.textContent = !viewer && showingInside ? 'Kembali ke tampilan luar' : 'Lihat bagian dalam';
+    for (const button of views) {
+      button.setAttribute('aria-pressed', String((viewer || !showingInside) && button.dataset.view === state.cameraPreset));
+    }
   }
 
   function showPoster() {
-    poster.src = staticView.dataset.image;
+    if (poster.getAttribute('src') !== staticView.dataset.image) poster.src = staticView.dataset.image;
     poster.alt = staticView.dataset.alt;
-    posterMarkers.hidden = Boolean(viewer) || staticView.dataset.view !== 'front';
+    poster.hidden = Boolean(viewer) || showingInside;
+    posterMarkers.hidden = poster.hidden || staticView.dataset.view !== 'front';
+    insideVisual.hidden = Boolean(viewer) || !showingInside;
   }
 
   function syncSelection() {
@@ -99,6 +108,8 @@ export function activateExplorer(explorer, reducedMotion) {
       part.details.open = selected;
       markerNodes.get(part.id)?.setAttribute('aria-pressed', String(selected));
       posterMarkers.querySelector(`[data-marker="${part.index}"]`)?.setAttribute('aria-pressed', String(selected));
+      insideVisual.querySelector(`[data-inside-marker="${part.id}"]`)?.setAttribute('aria-pressed', String(selected));
+      insideVisual.querySelector(`[data-leader="${part.id}"]`)?.toggleAttribute('data-selected', selected);
     }
     for (const entry of materials) {
       const active = entry.component === state.selectedComponent;
@@ -247,9 +258,16 @@ export function activateExplorer(explorer, reducedMotion) {
   /** @param {string | null} id @param {boolean} [moveFocus] */
   function select(id, moveFocus = false) {
     state.selectedComponent = id;
-    syncSelection();
     const part = parts.get(id);
-    if (moveFocus && part) part.summary.focus({ preventScroll: true });
+    if (part?.internal && !canExplode) {
+      if (viewer) usePoster('Ilustrasi terurai untuk model ini.', true);
+      else {
+        showingInside = true;
+        showPoster();
+      }
+    }
+    syncSelection();
+    if (moveFocus && part) part.summary.focus();
     if (!viewer || !canExplode) return;
     if (!part) {
       overviewCamera();
@@ -268,15 +286,33 @@ export function activateExplorer(explorer, reducedMotion) {
       select(state.selectedComponent === id ? null : id);
     });
     posterMarkers.querySelector(`[data-marker="${part.index}"]`)?.addEventListener('click', () => select(id, true));
+    insideVisual.querySelector(`[data-inside-marker="${id}"]`)?.addEventListener('click', () => select(id, true));
   }
 
   for (const button of views) {
     button.addEventListener('click', () => {
       staticView = button;
+      if (!viewer && showingInside) {
+        showingInside = false;
+        if (parts.get(state.selectedComponent)?.internal) select(null);
+        status.textContent = '';
+      }
       showPoster();
       overviewCamera(button.dataset.view);
     });
   }
+
+  insideButton.addEventListener('click', () => {
+    if (viewer) {
+      usePoster('Pilih nomor untuk membaca detail komponen.', true);
+      return;
+    }
+    showingInside = !showingInside;
+    if (!showingInside && parts.get(state.selectedComponent)?.internal) select(null);
+    showPoster();
+    updateButtons();
+    status.textContent = showingInside ? 'Pilih nomor untuk membaca detail komponen.' : '';
+  });
 
   for (const button of cameraTools.querySelector('.zoom-controls').querySelectorAll('button')) {
     button.addEventListener('click', () => {
@@ -309,7 +345,8 @@ export function activateExplorer(explorer, reducedMotion) {
     if (opening || value === 0 || state.cameraPreset === 'focus') overviewCamera();
   });
 
-  function usePoster(message = '') {
+  function usePoster(message = '', inside = canExplode ? (state.goal ?? state.progress) > 0 : showingInside) {
+    showingInside = inside;
     stopMotion();
     clearTimeout(markerTimer);
     markerTimer = 0;
@@ -321,7 +358,6 @@ export function activateExplorer(explorer, reducedMotion) {
     state.progress = 0;
     state.cameraPreset = staticView.dataset.view;
     cameraTools.hidden = assemblyControls.hidden = true;
-    poster.hidden = false;
     load.querySelector('span').textContent = 'Buka model 3D';
     status.textContent = message;
     showPoster();
@@ -346,6 +382,7 @@ export function activateExplorer(explorer, reducedMotion) {
       button.dataset.position = toMeters(part.anchor);
       button.dataset.normal = toMeters(part.normal);
       button.setAttribute('aria-label', `${part.index + 1}. ${part.name}`);
+      button.setAttribute('aria-controls', `component-${part.id}`);
       button.addEventListener('click', () => select(part.id, true));
       button.hidden = true;
       element.append(button);
@@ -412,8 +449,7 @@ export function activateExplorer(explorer, reducedMotion) {
       addModelMarkers(element);
       cameraTools.hidden = false;
       assemblyControls.hidden = !canExplode;
-      poster.hidden = true;
-      posterMarkers.hidden = true;
+      showPoster();
       element.dismissPoster();
       element.addEventListener('camera-change', scheduleMarkers);
       element.addEventListener('error', () => usePoster('Model 3D terhenti. Tampilan gambar tetap tersedia.'), { once: true });
@@ -431,15 +467,19 @@ export function activateExplorer(explorer, reducedMotion) {
       });
       applyProgress(0);
       overviewCamera(staticView.dataset.view);
-      if (canExplode && parts.get(state.selectedComponent)?.internal) animateTo(1);
-      else if (canExplode && state.selectedComponent) focusCamera();
       syncSelection();
       load.querySelector('span').textContent = 'Kembali ke gambar';
-      status.textContent = canExplode ? 'Seret untuk memutar. Pilih Bongkar Perangkat untuk melihat susunan.' :
-        'Model ini mendukung rotasi dan zoom. Tampilan terurai menunggu aset dengan komponen animasi.';
+      if (canExplode && (showingInside || parts.get(state.selectedComponent)?.internal)) {
+        status.textContent = 'Menampilkan susunan terurai…';
+        animateTo(1);
+      } else {
+        if (canExplode && state.selectedComponent) focusCamera();
+        status.textContent = canExplode ? 'Seret untuk memutar atau pilih Bongkar Perangkat.' :
+          'Seret untuk memutar. Pilih Lihat bagian dalam untuk membuka ilustrasi terurai.';
+      }
     } catch {
       element?.remove();
-      usePoster('Model 3D tidak tersedia di sesi ini. Pilih sudut pada tampilan gambar.');
+      usePoster('Model 3D tidak tersedia di sesi ini. Tampilan luar dan ilustrasi terurai tetap tersedia.');
     } finally {
       load.disabled = false;
       loading = false;

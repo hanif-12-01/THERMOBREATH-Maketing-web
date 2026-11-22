@@ -21,7 +21,7 @@ function track(page) {
 }
 
 try {
-  for (const [width, height] of [[360, 800], [390, 844], [768, 940], [1024, 900], [1440, 960]]) {
+  for (const [width, height] of [[320, 740], [360, 800], [390, 844], [768, 940], [1024, 900], [1440, 960]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     track(page);
     if (width === 390) {
@@ -56,6 +56,10 @@ try {
     assert.equal(layout.width, layout.contentWidth, `Overflow at ${width}px`);
     assert(layout.cls < .01, `Unexpected load layout shift at ${width}px: ${layout.cls}`);
     assert(!requests.some((url) => url.includes('.glb') || url.includes('model-viewer')), '3D must load only on demand');
+    assert(await page.locator('.breath-stations').evaluate((row) => {
+      const [breath, sensor, response] = [...row.children].map((label) => label.getBoundingClientRect());
+      return breath.right < sensor.left && sensor.right < response.left;
+    }), `Breath labels overlap at ${width}px`);
     if (width === 390 || width === 1440) {
       const size = width === 390 ? 'mobile' : 'desktop';
       await page.screenshot({ path: `${shots}-hero-after-${size}.png` });
@@ -90,8 +94,8 @@ try {
       assert.equal(await page.locator(`[data-view="${view}"]`).getAttribute('aria-pressed'), 'true');
       await page.locator('[data-poster]').evaluate((img) => img.decode());
     }
-    await page.locator('[data-markers] [data-marker="5"]').click();
-    assert(await page.locator('details[data-part="5"]').evaluate((el) => el.open));
+    await page.locator('[data-markers] [data-component="lcd_assembly"]').click();
+    assert(await page.locator('#component-lcd_assembly').evaluate((el) => el.open));
     await page.locator('[data-step="3"]').click();
     assert(await page.locator('#step-3').isVisible());
     assert(!(await page.locator('#step-0').isVisible()));
@@ -174,6 +178,7 @@ try {
   const desktopTrigger = desktop.getByRole('button', { name: 'Ubah napas jadi sinyal' });
   await desktopTrigger.click();
   assert.equal(await desktopTrigger.getAttribute('aria-pressed'), 'true');
+  await desktop.waitForFunction(() => Number(document.querySelector('[data-breath-sweep]').getAttribute('opacity')) > .2);
   await desktop.waitForFunction(() => Number(document.querySelector('[data-breath-pulse]').getAttribute('opacity')) > .08);
   await changedPath(idle);
   await desktop.waitForFunction(() => document.querySelector('[data-breath-pulse]').getAttribute('opacity') === '0');
