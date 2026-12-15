@@ -1,0 +1,39 @@
+{
+  "checks": {
+    "challengeInteractions": true,
+    "protectedSections": true,
+    "reducedMotion": true,
+    "webglFallback": true,
+    "noJsReadable": true
+  },
+  "viewports": {
+    "360x800": {
+      "overflowPx": 0
+    },
+    "390x844": {
+      "overflowPx": 0
+    },
+    "768x1024": {
+      "overflowPx": 0
+    },
+    "1024x768": {
+      "overflowPx": 0
+    },
+    "1440x900": {
+      "overflowPx": 0
+    },
+    "1920x1080": {
+      "overflowPx": 0
+    }
+  },
+  "perf": {
+    "domContentLoadedMs": 410,
+    "loadMs": 412,
+    "fcpMs": 1024,
+    "resourceCount": 17,
+    "transferKb": 247.5
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "badRequests": []
+}

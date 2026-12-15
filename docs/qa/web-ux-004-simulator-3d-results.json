@@ -1,0 +1,59 @@
+{
+  "functional": {
+    "lazyLoad": true,
+    "ready3dAndCanvasLcd": true,
+    "device3dButton": true,
+    "baselineReveal": true,
+    "exposureAirflowAndSync": true,
+    "recoverySync": true,
+    "completedReassembly": true,
+    "manualExplorationAndReset": true,
+    "processingDigitalView": true,
+    "pauseFreeze": true,
+    "noWebglMultiStageFallback": true,
+    "mobileAndReducedMotion": true,
+    "noJavaScriptFallback": true,
+    "videoRecorded": "docs/qa/web-ux-004-simulator-demo.webm"
+  },
+  "edgeCases": {
+    "modeSwitchWhileRunning": true,
+    "rapidStartClicks": true,
+    "resetDuringExposure": true,
+    "visibilityHiddenPause": true,
+    "closeAndReopen": true,
+    "glb404Fallback": true
+  },
+  "viewports": [
+    {
+      "width": 360,
+      "overflow": 0,
+      "columns": 1
+    },
+    {
+      "width": 390,
+      "overflow": 0,
+      "columns": 1
+    },
+    {
+      "width": 768,
+      "overflow": 0,
+      "columns": 2
+    },
+    {
+      "width": 1024,
+      "overflow": 0,
+      "columns": 2
+    },
+    {
+      "width": 1440,
+      "overflow": 0,
+      "columns": 2
+    },
+    {
+      "width": 1920,
+      "overflow": 0,
+      "columns": 2
+    }
+  ],
+  "errors": []
+}

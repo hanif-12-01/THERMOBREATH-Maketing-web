@@ -59,7 +59,10 @@ export function renderJourney({ hasJourneyVideo = false, hasJourneyPoster = fals
         </div>
         <div class="journey-footer">
           <p>Storyboard menunggu tinjauan tim. Film final masih dalam tahap pengembangan.</p>
-          <a class="button journey-cta" href="#thermobreath">Jelajahi Isi THERMOBREATH</a>
+          <div class="actions">
+            <a class="button journey-cta" href="#thermobreath">Jelajahi Isi THERMOBREATH</a>
+            <a class="text-link journey-simulator" href="#simulator">Coba perangkat virtual</a>
+          </div>
         </div>
       </div>
     </section>`;

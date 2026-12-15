@@ -1,0 +1,41 @@
+{
+  "errors": [],
+  "viewports": [
+    {
+      "width": 360,
+      "overflow": 0,
+      "touchTargets": "PASS",
+      "columns": 1
+    },
+    {
+      "width": 390,
+      "overflow": 0,
+      "touchTargets": "PASS",
+      "columns": 1
+    },
+    {
+      "width": 768,
+      "overflow": 0,
+      "touchTargets": "PASS",
+      "columns": 2
+    },
+    {
+      "width": 1024,
+      "overflow": 0,
+      "touchTargets": "PASS",
+      "columns": 2
+    },
+    {
+      "width": 1440,
+      "overflow": 0,
+      "touchTargets": "PASS",
+      "columns": 2
+    },
+    {
+      "width": 1920,
+      "overflow": 0,
+      "touchTargets": "PASS",
+      "columns": 2
+    }
+  ]
+}

@@ -10,7 +10,7 @@ export const site = {
 };
 
 export const navigation = [
-  ['Beranda', 'home'], ['THERMOBREATH', 'thermobreath'], ['Film', 'breath-journey'], ['Teknologi', 'technology'],
+  ['Beranda', 'home'], ['THERMOBREATH', 'thermobreath'], ['Teknologi', 'technology'],
   ['Aplikasi', 'applications'], ['Progres', 'progress'], ['Tim', 'team'], ['Kontak', 'contact'],
 ];
 

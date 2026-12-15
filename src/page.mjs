@@ -1,7 +1,9 @@
 import { site, navigation, stages, pillars, markets, milestones, team, faq } from './content.mjs';
 import { assemblyPoster, model, views, parts } from './product.mjs';
-import { renderBreath } from './breath.mjs';
-import { renderJourney } from './journey-section.mjs';
+import { renderMolecularHero } from './hero/molecular-fallback.mjs';
+import { renderScienceWithin } from './challenge/science-within.mjs';
+import { renderProductTour } from './product-tour.mjs';
+import { renderSimulator } from './simulator-section.mjs';
 import benchmark from '../public/research/soh-baseline.json' with { type: 'json' };
 
 const paths = {
@@ -21,6 +23,8 @@ const paths = {
   person: '<circle cx="12" cy="8" r="3.2"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>',
   menu: '<path d="M3 7h18M3 12h18M3 17h18"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-1.4l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',
 };
 const icon = (name, extra = '') => `<svg class="icon ${extra}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
 const eyebrow = (text) => `<p class="eyebrow">${text}</p>`;
@@ -85,16 +89,15 @@ function renderBenchmark() {
   </details>`;
 }
 
-export function renderPage(journeyMedia) {
-  const assetVersion = journeyMedia?.assetRevision ? `?v=${journeyMedia.assetRevision}` : '';
+export function renderPage(meta) {
+  const assetVersion = meta?.assetRevision ? `?v=${meta.assetRevision}` : '';
   const social = site.origin ? new URL('/images/social.webp', site.origin).href : './images/social.webp';
   const menu = navigation.map(([label, id]) => `<a href="#${id}">${label}</a>`).join('');
   return `<!doctype html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#edf6ff">
   <title>Aethera — THERMOBREATH | Riset Teknologi Napas</title>
   <meta name="description" content="${site.description}">
@@ -108,7 +111,10 @@ export function renderPage(journeyMedia) {
   ${site.origin ? `<link rel="canonical" href="${site.origin}"><meta property="og:url" content="${site.origin}">` : ''}
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <script>try{var t=localStorage.getItem('aethera-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#08192F':'#edf6ff');}}catch(e){}</script>
   <link rel="stylesheet" href="./assets/site.css${assetVersion}">
+  <link rel="stylesheet" href="./assets/hero/molecular-hero.css${assetVersion}">
+  <link rel="stylesheet" href="./assets/challenge/science-within.css${assetVersion}">
   <noscript><style>@media (max-width: 895px) { .navigation { display: flex; position: static; flex-wrap: wrap; padding: 0; box-shadow: none; border: 0; } }</style></noscript>
   <script type="module" src="./assets/site.mjs${assetVersion}"></script>
   <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: site.name, ...(site.origin && { url: site.origin }) })}</script>
@@ -118,57 +124,31 @@ export function renderPage(journeyMedia) {
   <header class="topbar">
     <div class="shell nav-layout">
       ${brand}
-      <button type="button" class="menu-toggle" data-menu aria-controls="navigation" aria-expanded="false" hidden>${icon('menu')}<span>Menu</span></button>
       <nav id="navigation" class="navigation" aria-label="Navigasi utama">${menu}</nav>
-      ${link('Kemitraan', '#contact', 'nav-cta')}
+      <div class="nav-actions">
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Beralih ke mode gelap" title="Mode gelap">
+          <span class="theme-icon theme-icon--sun" aria-hidden="true">${icon('sun')}</span>
+          <span class="theme-icon theme-icon--moon" aria-hidden="true">${icon('moon')}</span>
+          <span class="theme-label" data-theme-label>Terang</span>
+        </button>
+        <button type="button" class="menu-toggle" data-menu aria-controls="navigation" aria-expanded="false" hidden>${icon('menu')}<span>Menu</span></button>
+        ${link('Kemitraan', '#contact', 'nav-cta')}
+      </div>
     </div>
   </header>
   <main id="main">
-    <section class="hero" id="home" aria-labelledby="hero-title">
-      <div class="shell hero-layout">
-        <div class="hero-copy">
-          ${eyebrow('Riset teknologi napas')}
-          <h1 id="hero-title">Membaca napas.<br><em>Membuka kemungkinan.</em></h1>
-          <div class="hero-info">
-            <p>Setiap hembusan membawa campuran senyawa. Aethera merancang <strong>THERMOBREATH</strong>, E-Nose portabel yang menerjemahkan respons sensor menjadi sinyal untuk riset skrining awal pneumonia.</p>
-            <div class="actions">${link('Jelajahi THERMOBREATH', '#thermobreath')}${link('Diskusikan kolaborasi', '#contact', 'secondary')}</div>
-          </div>
-        </div>
-        <figure class="breath-figure" data-breath>
-          <div class="breath-stations" aria-hidden="true">
-            <span>Hembusan napas</span><span>Sensor</span><span>Respons sinyal</span>
-          </div>
-          <div class="breath-stage" data-breath-stage>
-            ${renderBreath()}
-          </div>
-          <figcaption>
-            <span id="breath-caption">Visualisasi konseptual</span>
-            <button class="breath-trigger" type="button" aria-pressed="false" aria-controls="breath-art" aria-describedby="breath-caption" hidden>${icon('wave')} Ubah napas jadi sinyal</button>
-            <span class="visually-hidden" data-breath-status role="status"></span>
-          </figcaption>
-        </figure>
-      </div>
-    </section>
+    ${renderMolecularHero(icon)}
 
     <div class="discipline-rail"><div class="shell rail-layout">${pillars.map(([name, , , symbol]) => `<a href="#pillars">${icon(symbol)}<span>${name}</span>${icon('diagonal', 'rail-arrow')}</a>`).join('')}</div></div>
 
-    <section class="shell section problem" aria-labelledby="problem-title">
-      <div>${title('Tantangan', 'problem-title', 'Sinyal napas layak diteliti.')}
-        <p class="intro">Evaluasi pneumonia memerlukan penilaian klinis dan, bila diperlukan, pemeriksaan lanjutan. Aethera meneliti apakah pola respons terhadap senyawa dalam napas dapat mendukung pendekatan skrining awal yang lebih praktis.</p>
-        <p>Kebutuhan kesehatan pernapasan juga relevan bagi pekerja yang terpapar debu dan polutan. Pemantauan paparan kerja dan penelitian skrining pneumonia memiliki tujuan evaluasi yang berbeda.</p>
-        <a class="text-link" href="https://www.who.int/news-room/fact-sheets/detail/pneumonia">Latar belakang pneumonia dari WHO ${icon('diagonal')}</a>
-      </div>
-      <div class="lung-figure" aria-hidden="true">
-        ${air}<div class="lung-ring"></div>${icon('lungs', 'lung-mark')}<div class="sample-line"></div>
-      </div>
-    </section>
+    ${renderScienceWithin(icon)}
 
     <section class="tinted section" id="thermobreath" aria-labelledby="product-title">
       <div class="shell">
         ${title('Konsep perangkat E-Nose', 'product-title', productWord, 'Dari corong napas ke ruang sensor hingga layar. Putar perangkat atau buka susunan terurai untuk melihat peran setiap komponen.')}
         <div class="explorer" data-explorer data-model="${model.path}" data-runtime="${model.runtime}" data-model-label="${model.label}" data-animation="${model.animation}" data-bounds='${JSON.stringify(model.bounds)}' aria-describedby="explorer-note">
           <div class="stage">
-            <div class="panel-top"><h3>Penjelajah perangkat</h3><span class="viewer-mode" data-mode-label>Tampilan luar</span></div>
+            <div class="panel-top"><h3 tabindex="-1" data-tour-viewport-title>Penjelajah perangkat</h3><span class="viewer-mode" data-mode-label>Tampilan luar</span></div>
             <div class="viewport" id="product-viewport">
               <div class="viewport-grid" aria-hidden="true"></div>
               <div class="assembly-axis" aria-hidden="true"></div>
@@ -215,7 +195,9 @@ export function renderPage(journeyMedia) {
               </details>
             </noscript>
           </div>
-          <div class="components">
+          <div class="explorer-copy">
+            ${renderProductTour()}
+            <div class="components">
             <div class="panel-top"><h3>Komponen utama</h3></div>
             <div class="component-list">
               ${parts.map(({ id, name, label, text, role, anchor, normal, offset, window, orbit, internal }, i) => `<details class="part" id="component-${id}" data-part="${i}" data-component="${id}" data-geometry='${JSON.stringify({ anchor, normal, offset, window, orbit, internal })}' name="parts">
@@ -224,19 +206,20 @@ export function renderPage(journeyMedia) {
               </details>`).join('')}
             </div>
             <p class="panel-note" id="explorer-note">Susunan internal bersifat ilustratif. Tata letak dan pilihan komponen masih dalam pengembangan.</p>
+            </div>
           </div>
         </div>
         <div class="device-flow">
           <p><strong>Jalur sampel</strong><span>Mouthpiece → sensor aliran → ruang sensor → jalur keluar</span></p>
           <div class="device-flow-links">
+            <a class="text-link" href="#simulator">Coba perangkat virtual</a>
             <a class="text-link" href="#technology">Ikuti alur sinyal ${icon('arrow')}</a>
-            <a class="text-link" href="#breath-journey">Lihat simulasi penggunaan ${icon('arrow')}</a>
           </div>
         </div>
       </div>
     </section>
 
-    ${renderJourney(journeyMedia)}
+    ${renderSimulator()}
 
     <section class="section shell" id="technology" aria-labelledby="tech-title">
       ${title('Teknologi & sains', 'tech-title', 'Dari napas ke informasi.', 'Lima tahap menjelaskan rancangan THERMOBREATH dan pekerjaan riset di baliknya.')}

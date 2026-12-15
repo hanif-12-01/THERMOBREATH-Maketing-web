@@ -13,12 +13,13 @@ const restingMix = .23;
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const position = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`;
 
-function pathFor(lane, mix = restingMix, pointerX = 0, pointerY = 0) {
+function pathFor(lane, mix = restingMix, pointerX = 0, pointerY = 0, gathering = 0) {
   const points = stations.map(([x, air, signal, spread]) => {
     const reach = clamp(1 - Math.abs(x - pointerX) / 490);
     const gate = clamp(Math.abs(x - 782) / 125);
     const bend = pointerY * reach ** 2 * gate;
-    return [x, air + (signal - air) * mix + lane * spread + bend * (1 + lane * .17)];
+    const narrowing = 1 - gathering * .42 * clamp(1 - Math.abs(x - 782) / 730);
+    return [x, air + (signal - air) * mix + lane * spread * narrowing + bend * (1 + lane * .17)];
   });
   let d = `M ${position(points[0][0], points[0][1])}`;
   for (let i = 1; i < points.length; i += 1) {
@@ -57,6 +58,10 @@ export function renderBreath() {
     </g>
     <g stroke="url(#breath-ink)">${ribbon}
     <path class="breath-particles" data-lane="0.79" d="${pathFor(.79)}"/></g>
+    <g class="breath-drift" fill="#bbebff" opacity=".55">
+      <circle cx="142" cy="156" r="2"/><circle cx="218" cy="115" r="1.8"/><circle cx="344" cy="165" r="1.6"/>
+      <circle cx="482" cy="178" r="2"/><circle cx="600" cy="174" r="1.6"/><circle cx="704" cy="141" r="1.5"/>
+    </g>
     <path data-breath-sweep data-lane="0" class="breath-sweep" pathLength="100" d="${pathFor(0)}" opacity="0"/>
     <circle class="breath-node" cx="782" cy="130" r="5.5" fill="#143b6d" stroke="#dcf6ff" stroke-width="2"/>
     <circle data-breath-pulse cx="782" cy="130" r="9" stroke="#b3e9ff" stroke-width="1.5" opacity="0"/>
@@ -89,11 +94,14 @@ export function activateBreath(figure, reducedMotion) {
   let pointerTarget = 0;
   let bend = 0;
   let mix = restingMix;
+  let gathering = 0;
+  let hold;
+  let skipTriggerClick = false;
   const hero = figure.closest('.hero');
 
   function draw() {
     for (const { path, lane, detail } of paths) {
-      if (!detail || !compact.matches) path.setAttribute('d', pathFor(lane, mix, pointerX, bend));
+      if (!detail || !compact.matches) path.setAttribute('d', pathFor(lane, mix, pointerX, bend, gathering));
     }
   }
 
@@ -111,23 +119,29 @@ export function activateBreath(figure, reducedMotion) {
       scrollMix = .45 * clamp(-bounds.top / (bounds.height * .66));
       readScroll = false;
     }
-    const target = signal ? 1 : restingMix + scrollMix;
+    const target = signal || hold ? 1 : restingMix + scrollMix;
+    const gatheringTarget = hold ? 1 : 0;
     const previousMix = mix;
     const previousBend = bend;
     const previousX = pointerX;
+    const previousGathering = gathering;
     const smoothing = 1 - Math.exp(-Math.max(0, now - lastTime) / 135);
     lastTime = now;
     pointerX += (pointerGoal - pointerX) * smoothing;
     bend += (pointerTarget - bend) * smoothing;
     mix += (target - mix) * smoothing;
+    gathering += (gatheringTarget - gathering) * smoothing;
     const anchorMoving = Math.abs(pointerGoal - pointerX) > 1 && Math.abs(bend) > .25;
-    const changing = anchorMoving || Math.abs(pointerTarget - bend) > .25 || Math.abs(target - mix) > .003;
+    const changing = anchorMoving || Math.abs(pointerTarget - bend) > .25 ||
+      Math.abs(target - mix) > .003 || Math.abs(gatheringTarget - gathering) > .003;
     if (!changing) {
       bend = pointerTarget;
       pointerX = pointerGoal;
       mix = target;
+      gathering = gatheringTarget;
     }
-    if (mix !== previousMix || bend !== previousBend || (bend !== 0 && pointerX !== previousX)) draw();
+    if (mix !== previousMix || bend !== previousBend || gathering !== previousGathering ||
+        (bend !== 0 && pointerX !== previousX)) draw();
     const transit = clamp((now - pulseStart) / 1120);
     const wave = clamp((now - pulseStart - 460) / 660);
     pulse.setAttribute('r', String(10 + 60 * (1 - (1 - wave) ** 2)));
@@ -137,17 +151,19 @@ export function activateBreath(figure, reducedMotion) {
     if (changing || transit < 1) schedule(true);
   }
 
-  const resetMotion = () => {
+  function resetMotion() {
     cancelAnimationFrame(frame);
     frame = 0;
     pointerTarget = bend = 0;
+    gathering = 0;
+    hold = undefined;
+    figure.removeAttribute('data-holding');
     pulseStart = -Infinity;
     pulse.setAttribute('opacity', '0');
     sweep.setAttribute('opacity', '0');
-  };
+  }
 
-  trigger.hidden = false;
-  trigger.addEventListener('click', () => {
+  function updateSignal() {
     signal = !signal;
     trigger.setAttribute('aria-pressed', String(signal));
     figure.toggleAttribute('data-signal', signal);
@@ -159,7 +175,55 @@ export function activateBreath(figure, reducedMotion) {
     }
     pulseStart = performance.now();
     schedule();
+  }
+
+  function beginHold(event) {
+    if (!event.isPrimary || event.button !== 0 || hold) return;
+    const onTrigger = event.currentTarget === trigger;
+    if (onTrigger) skipTriggerClick = false;
+    hold = { id: event.pointerId, time: performance.now(), x: event.clientX, y: event.clientY, onTrigger };
+    figure.setAttribute('data-holding', '');
+    if (reducedMotion.matches) {
+      mix = 1;
+      gathering = 0;
+      draw();
+    } else {
+      pulseStart = hold.time;
+      schedule();
+    }
+  }
+
+  function endHold(event, cancelled = false) {
+    if (!hold || (event && hold.id !== event.pointerId)) return;
+    const { time, onTrigger, x, y } = hold;
+    const long = performance.now() - time >= 280;
+    const stageTap = !onTrigger && !long && !cancelled &&
+      Math.hypot(event.clientX - x, event.clientY - y) < 12 && stage.contains(event.target);
+    hold = undefined;
+    figure.removeAttribute('data-holding');
+    if (onTrigger) skipTriggerClick = long || cancelled;
+    else if (stageTap) updateSignal();
+    if (reducedMotion.matches) {
+      mix = signal ? 1 : restingMix;
+      draw();
+    } else {
+      if (!stageTap) pulseStart = -Infinity;
+      if (long || onTrigger) pointerTarget = 0;
+      schedule();
+    }
+  }
+
+  trigger.hidden = false;
+  figure.setAttribute('data-breath-ready', '');
+  trigger.addEventListener('click', (event) => {
+    if (event.detail === 0 || !skipTriggerClick) updateSignal();
+    skipTriggerClick = false;
   });
+  trigger.addEventListener('pointerdown', beginHold);
+  stage.addEventListener('pointerdown', beginHold);
+  window.addEventListener('pointerup', (event) => endHold(event), { passive: true });
+  window.addEventListener('pointercancel', (event) => endHold(event, true), { passive: true });
+  window.addEventListener('blur', () => endHold(undefined, true));
 
   stage.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch' || reducedMotion.matches) return;
@@ -175,6 +239,7 @@ export function activateBreath(figure, reducedMotion) {
   }, { passive: true });
   compact.addEventListener('change', draw);
   document.addEventListener('visibilitychange', () => {
+    figure.toggleAttribute('data-breath-visible', visible && !document.hidden);
     if (document.hidden) resetMotion();
     else schedule();
   });
@@ -189,6 +254,7 @@ export function activateBreath(figure, reducedMotion) {
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      figure.toggleAttribute('data-breath-visible', visible && !document.hidden);
       if (visible) {
         draw();
         readScroll = true;

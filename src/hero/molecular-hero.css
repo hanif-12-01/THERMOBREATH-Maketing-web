@@ -1,0 +1,317 @@
+.hero--molecular {
+  --mol-bg: radial-gradient(ellipse at 74% 46%, rgba(164, 219, 255, 0.45), transparent 56%),
+    radial-gradient(ellipse at 18% 82%, rgba(83, 198, 187, 0.14), transparent 48%),
+    linear-gradient(155deg, #fbfdff 18%, #edf7ff 66%, #e1f1fe 100%);
+  --mol-cobalt: #1b58a4;
+  --mol-cyan: #0b84b8;
+  --mol-teal: #0b8a82;
+  --mol-hud-bg: rgba(255, 255, 255, 0.78);
+  --mol-hud-border: rgba(27, 88, 164, 0.2);
+  --mol-hud-ink: #09274f;
+  --mol-hud-muted: #395574;
+
+  position: relative;
+  min-height: clamp(610px, 84vh, 770px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: clamp(44px, 6.5vh, 74px) clamp(24px, 3vh, 34px);
+  background: var(--mol-bg);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+[data-theme="dark"] .hero--molecular {
+  --mol-bg:
+    radial-gradient(ellipse at 70% 48%, rgba(36, 100, 173, 0.34) 0%, rgba(16, 38, 65, 0.18) 46%, transparent 68%),
+    radial-gradient(ellipse at 78% 36%, rgba(83, 198, 187, 0.12) 0%, transparent 45%),
+    radial-gradient(ellipse at 15% 24%, rgba(121, 200, 244, 0.08) 0%, transparent 50%),
+    linear-gradient(160deg, #050e1e 12%, #0a1931 58%, #102641 100%);
+  --mol-cobalt: #2464ad;
+  --mol-cyan: #79c8f4;
+  --mol-teal: #53c6bb;
+  --mol-hud-bg: rgba(11, 27, 51, 0.78);
+  --mol-hud-border: rgba(121, 200, 244, 0.24);
+  --mol-hud-ink: #f0f7ff;
+  --mol-hud-muted: #b8d0e5;
+  border-bottom-color: rgba(121, 200, 244, 0.22);
+}
+
+.mol-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transform: translateY(calc(var(--mol-scroll, 0) * 18px));
+}
+
+.mol-canvas,
+.mol-fallback-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero--molecular.is-webgl .mol-fallback-art {
+  display: none;
+}
+
+.hero--molecular.is-fallback .mol-canvas {
+  display: none;
+}
+
+.mol-svg-signal {
+  opacity: 0.12;
+  transition: opacity 420ms ease;
+}
+
+.mol-svg-nodes,
+.mol-svg-bonds {
+  transition: opacity 420ms ease, transform 420ms ease;
+  transform-origin: 835px 340px;
+}
+
+.hero--molecular.is-fallback.is-signal .mol-svg-signal {
+  opacity: 0.92;
+}
+
+.hero--molecular.is-fallback.is-signal .mol-svg-nodes {
+  opacity: 0.32;
+  transform: scale(0.92);
+}
+
+.mol-drag-zone {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 84px;
+  width: 54%;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.mol-drag-zone.is-dragging {
+  cursor: grabbing;
+}
+
+.mol-shell {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  margin-block: auto;
+}
+
+.mol-copy {
+  max-width: 560px;
+  pointer-events: auto;
+}
+
+.mol-copy h1 {
+  margin: 14px 0 18px;
+  font-size: clamp(2.45rem, 4.7vw, 4.35rem);
+  line-height: 1.03;
+  letter-spacing: -0.048em;
+}
+
+.mol-copy h1 em {
+  font-style: normal;
+  color: var(--mol-cobalt);
+}
+
+[data-theme="dark"] .mol-copy h1 {
+  color: #f0f7ff;
+  text-shadow: 0 6px 28px rgba(5, 14, 30, 0.72);
+}
+
+[data-theme="dark"] .mol-copy h1 em {
+  color: #79c8f4;
+}
+
+.mol-lead {
+  max-width: 50ch;
+  color: var(--muted);
+  font-size: clamp(0.97rem, 1.18vw, 1.1rem);
+  line-height: 1.65;
+}
+
+[data-theme="dark"] .mol-lead {
+  color: #d2e4f6;
+}
+
+.mol-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.mol-hud-wrap {
+  position: relative;
+  z-index: 3;
+  margin-top: 28px;
+}
+
+.mol-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--mol-hud-border);
+  background: var(--mol-hud-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.mol-hud-info {
+  display: grid;
+  gap: 2px;
+  max-width: 560px;
+}
+
+.mol-stage-tag {
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--mol-teal);
+}
+
+.mol-stage-text {
+  font-size: 0.84rem;
+  color: var(--mol-hud-muted);
+}
+
+.mol-hud-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.mol-btn-primary,
+.mol-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  border: 1px solid var(--mol-hud-border);
+  background: transparent;
+  color: var(--mol-hud-ink);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.mol-btn-primary {
+  background: var(--mol-cobalt);
+  border-color: var(--mol-cobalt);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .mol-btn-primary {
+  background: #79c8f4;
+  border-color: #79c8f4;
+  color: #050e1e;
+}
+
+.mol-btn-primary[aria-pressed="true"] {
+  background: var(--mol-teal);
+  border-color: var(--mol-teal);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .mol-btn-primary[aria-pressed="true"] {
+  background: #53c6bb;
+  border-color: #53c6bb;
+  color: #050e1e;
+}
+
+.mol-btn-secondary:hover:not(:disabled) {
+  border-color: var(--mol-cyan);
+  background: rgba(121, 200, 244, 0.12);
+}
+
+.mol-btn-secondary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 960px) {
+  .hero--molecular {
+    min-height: 680px;
+    padding-block: 36px 22px;
+  }
+
+  .mol-copy {
+    max-width: 100%;
+    padding-bottom: 210px;
+  }
+
+  .mol-drag-zone {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 92px;
+    width: 100%;
+    height: 240px;
+  }
+}
+
+@media (max-width: 660px) {
+  .hero--molecular {
+    min-height: 640px;
+    padding-block: 28px 20px;
+  }
+
+  .mol-copy h1 {
+    font-size: clamp(2.1rem, 9.6vw, 3rem);
+    margin: 10px 0 12px;
+  }
+
+  .mol-copy {
+    padding-bottom: 195px;
+  }
+
+  .mol-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .mol-actions .button {
+    width: 100%;
+  }
+
+  .mol-hud {
+    padding: 11px 12px;
+  }
+
+  .mol-hud-controls {
+    width: 100%;
+  }
+
+  .mol-btn-primary {
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mol-stage,
+  .mol-svg-signal,
+  .mol-svg-nodes,
+  .mol-btn-primary,
+  .mol-btn-secondary {
+    transition: none !important;
+  }
+}

@@ -1,4 +1,5 @@
 import { anchorAt, assemblyMode, frameAssembly, interpolatedProgress } from './explosion.mjs';
+import { hasWebGL2, loadModelViewerRuntime, snapshotMaterials, toMeters, waitForModelLoad } from './viewer-shared.mjs';
 
 /** @typedef {{name: string, emissiveFactor: number[], emissiveStrength: number,
  * setEmissiveFactor(color: number[]): void, setEmissiveStrength(strength: number): void,
@@ -13,12 +14,12 @@ import { anchorAt, assemblyMode, frameAssembly, interpolatedProgress } from './e
  * queryHotspot(name: string): {facingCamera: boolean, canvasPosition: {x: number, y: number}} | null
  * }} ModelViewer */
 
-const toMeters = (coordinates) => coordinates.map((value) => `${value.toFixed(5)}m`).join(' ');
 const overviewAngles = [169, 77];
 const modeLabels = {
   assembled: 'Perangkat utuh', exploding: 'Membongkar…', exploded: 'Susunan terurai',
   focusing: 'Inspeksi komponen', reassembling: 'Menyusun kembali…',
 };
+/** @typedef {{index: number, opening: number, component: string | null}} TourPose */
 
 /** @param {HTMLElement} explorer @param {MediaQueryList} reducedMotion */
 export function activateExplorer(explorer, reducedMotion) {
@@ -60,6 +61,8 @@ export function activateExplorer(explorer, reducedMotion) {
   let loading = false;
   let inView = true;
   let runtime;
+  /** @type {TourPose | undefined} */
+  let tourPose;
   let motionFrame = 0;
   let markerTimer = 0;
   let markerNodes = new Map();
@@ -67,7 +70,7 @@ export function activateExplorer(explorer, reducedMotion) {
   let materials = [];
 
   function warmRuntime() {
-    runtime ??= import(new URL(explorer.dataset.runtime, document.baseURI).href).catch((error) => {
+    runtime ??= loadModelViewerRuntime(explorer.dataset.runtime).catch((error) => {
       runtime = undefined;
       throw error;
     });
@@ -185,7 +188,7 @@ export function activateExplorer(explorer, reducedMotion) {
 
   /** @param {string} [preset] */
   function overviewCamera(preset = '') {
-    const spread = state.progress > 0 || state.goal === 1;
+    const spread = state.progress > 0 || state.goal === 1 || (tourPose?.index ?? 0) > 0;
     const chosen = views.find((button) => button.dataset.view === preset);
     state.cameraPreset = chosen?.dataset.view ?? (spread ? 'overview' : views[0].dataset.view);
     if (!viewer) { updateButtons(); return; }
@@ -242,7 +245,8 @@ export function activateExplorer(explorer, reducedMotion) {
       return;
     }
     const started = performance.now();
-    const duration = 900 * Math.abs(goal - from) + 140;
+    const cinematic = Number.parseFloat(getComputedStyle(explorer).getPropertyValue('--cinematic')) || 900;
+    const duration = cinematic * Math.abs(goal - from) + 140;
     const tick = (now) => {
       const fraction = (now - started) / duration;
       if (fraction >= 1) completeMotion(goal);
@@ -362,7 +366,53 @@ export function activateExplorer(explorer, reducedMotion) {
     status.textContent = message;
     showPoster();
     syncSelection();
+    explorer.dispatchEvent(new Event('explorer-poster'));
   }
+
+  /** @param {TourPose} pose @param {boolean} [force] */
+  function presentTour(pose, force = false) {
+    const entering = !tourPose;
+    const newChapter = force || pose.index !== tourPose?.index;
+    if (!newChapter && pose.opening === tourPose?.opening) return;
+    tourPose = pose;
+    if (motionFrame) stopMotion();
+    if (newChapter) {
+      state.selectedComponent = pose.component;
+      showingInside = pose.index > 0;
+      staticView = views[0];
+      state.cameraPreset = staticView.dataset.view;
+      if (viewer && showingInside && !canExplode) usePoster('Ilustrasi terurai untuk tur perangkat.', true);
+      showPoster();
+      viewer?.setAttribute('disable-zoom', '');
+    }
+    if (viewer && canExplode) applyProgress(pose.opening);
+    if (newChapter) {
+      syncSelection();
+      if (pose.component) focusCamera();
+      else overviewCamera(pose.index === 0 ? 'front' : 'overview');
+    }
+    if (entering && viewer) status.textContent = 'Model 3D mengikuti tur. Gunakan kontrol perangkat untuk menjelajahi manual.';
+  }
+
+  function releaseTour() {
+    if (!tourPose) return;
+    tourPose = undefined;
+    viewer?.removeAttribute('disable-zoom');
+    if (viewer) status.textContent = 'Mode manual. Putar perangkat atau gunakan kontrol penjelajah.';
+  }
+
+  // Capture intent before the regular handlers change the same camera or assembly state.
+  function handOver(event) {
+    const target = event.target;
+    if (!tourPose || !(target instanceof Element)) return;
+    if (event.type === 'keydown' && (!target.closest('model-viewer') ||
+        !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', '+', '-'].includes(event.key))) return;
+    if (target.closest('[data-controls] button, [data-controls] input, [data-markers] button, [data-inside-marker], .components summary, model-viewer')) {
+      releaseTour();
+      explorer.dispatchEvent(new Event('explorer-manual'));
+    }
+  }
+  for (const type of ['pointerdown', 'click', 'input', 'keydown']) explorer.addEventListener(type, handOver, true);
 
   /** @param {ModelViewer} element */
   function addModelMarkers(element) {
@@ -390,26 +440,9 @@ export function activateExplorer(explorer, reducedMotion) {
     }
   }
 
-  /** @param {ModelViewer} element @param {string} url */
-  function waitForModel(element, url) {
-    return new Promise((resolve, reject) => {
-      const listeners = new AbortController();
-      const finish = (error) => {
-        listeners.abort();
-        clearTimeout(timeout);
-        if (error) reject(error);
-        else resolve(true);
-      };
-      const timeout = window.setTimeout(() => finish(new Error('Model timeout')), 15000);
-      element.addEventListener('load', () => finish(null), { signal: listeners.signal });
-      element.addEventListener('error', () => finish(new Error('Model unavailable')), { signal: listeners.signal });
-      element.setAttribute('src', url);
-    });
-  }
-
-  load.addEventListener('click', async () => {
-    if (loading) return;
-    if (viewer) { usePoster(); return; }
+  async function openModel() {
+    if (loading) return false;
+    if (viewer) return true;
     loading = true;
     load.disabled = true;
     status.textContent = 'Menyiapkan model 3D…';
@@ -417,11 +450,8 @@ export function activateExplorer(explorer, reducedMotion) {
     let element;
     try {
       if (!explorer.dataset.model) throw new Error('Model unavailable');
-      const gl = document.createElement('canvas').getContext('webgl2');
-      if (!gl) throw new Error('WebGL unavailable');
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      if (!hasWebGL2()) throw new Error('WebGL unavailable');
       await warmRuntime();
-      await customElements.whenDefined('model-viewer');
       element = /** @type {ModelViewer} */ (document.createElement('model-viewer'));
       for (const [key, value] of Object.entries({
         alt: explorer.dataset.modelLabel, 'camera-controls': '', 'disable-pan': '',
@@ -432,7 +462,7 @@ export function activateExplorer(explorer, reducedMotion) {
         'animation-name': explorer.dataset.animation, 'animation-crossfade-duration': '0',
       })) element.setAttribute(key, value);
       viewport.append(element);
-      await waitForModel(element, explorer.dataset.model);
+      await waitForModelLoad(element, explorer.dataset.model);
       viewer = element;
       canExplode = element.availableAnimations.includes(explorer.dataset.animation);
       if (canExplode) {
@@ -440,12 +470,7 @@ export function activateExplorer(explorer, reducedMotion) {
         element.pause();
         canExplode = element.duration > 0;
       }
-      materials = canExplode ? element.model.materials.map((material) => ({
-        material, component: material.name.split('__')[0],
-        base: Array.from(material.pbrMetallicRoughness.baseColorFactor),
-        emissive: Array.from(material.emissiveFactor),
-        strength: material.emissiveStrength,
-      })) : [];
+      materials = canExplode ? snapshotMaterials(element) : [];
       addModelMarkers(element);
       cameraTools.hidden = false;
       assemblyControls.hidden = !canExplode;
@@ -465,10 +490,15 @@ export function activateExplorer(explorer, reducedMotion) {
         const id = material?.name.split('__')[0];
         if (parts.has(id)) select(id);
       });
+      load.querySelector('span').textContent = 'Kembali ke gambar';
+      if (tourPose) {
+        presentTour(tourPose, true);
+        if (viewer) status.textContent = 'Model 3D mengikuti tur. Gunakan kontrol perangkat untuk menjelajahi manual.';
+        return Boolean(viewer);
+      }
       applyProgress(0);
       overviewCamera(staticView.dataset.view);
       syncSelection();
-      load.querySelector('span').textContent = 'Kembali ke gambar';
       if (canExplode && (showingInside || parts.get(state.selectedComponent)?.internal)) {
         status.textContent = 'Menampilkan susunan terurai…';
         animateTo(1);
@@ -485,6 +515,12 @@ export function activateExplorer(explorer, reducedMotion) {
       loading = false;
       if (document.activeElement === document.body) load.focus({ preventScroll: true });
     }
+    return Boolean(viewer);
+  }
+
+  load.addEventListener('click', () => {
+    if (viewer) usePoster();
+    else void openModel();
   });
 
   if ('IntersectionObserver' in window) {
@@ -507,4 +543,5 @@ export function activateExplorer(explorer, reducedMotion) {
   });
   controls.hidden = false;
   usePoster();
+  return { presentTour, releaseTour, openForTour: openModel };
 }

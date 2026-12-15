@@ -1,0 +1,12 @@
+{
+  "consoleErrors": [],
+  "pageErrors": [],
+  "badRequests": [],
+  "perf": {
+    "domContentLoadedMs": 2098,
+    "loadMs": 2100,
+    "fcpMs": 1708,
+    "resourceCount": 14,
+    "transferKb": 260.9
+  }
+}
