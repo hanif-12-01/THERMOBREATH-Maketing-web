@@ -1,0 +1,9 @@
+{
+  "passed": [
+    "Breathing moves lung anchor",
+    "Airflow synchronized with breathing",
+    "Pause freezes airflow",
+    "No page exceptions"
+  ],
+  "errors": []
+}

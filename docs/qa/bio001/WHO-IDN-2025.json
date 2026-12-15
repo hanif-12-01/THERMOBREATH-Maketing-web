@@ -1,0 +1,11 @@
+{
+  "country": "Indonesia",
+  "iso3": "IDN",
+  "year": "2025",
+  "e_inc_num": "1060000",
+  "e_inc_num_lo": "895000",
+  "e_inc_num_hi": "1210000",
+  "e_inc_100k": "371",
+  "source": "Global tuberculosis report 2026, GTB-TME/gtbreport2026, TB_burden_estimates_countries_2026-08-25.csv",
+  "checked": "2026-12-15"
+}

@@ -7,7 +7,7 @@ import { assemblyPoster, model, parts, views } from '../src/product.mjs';
 import { site } from '../src/content.mjs';
 import { signalFile } from '../src/simulator-section.mjs';
 
-for (const dir of ['src', 'src/hero', 'src/challenge', 'scripts']) {
+for (const dir of ['src', 'src/hero', 'src/challenge', 'src/biomedical', 'scripts']) {
   const location = new URL(`../${dir}/`, import.meta.url);
   for (const file of (await readdir(location)).filter((name) => name.endsWith('.mjs'))) {
     const path = fileURLToPath(new URL(file, location));
@@ -17,13 +17,12 @@ for (const dir of ['src', 'src/hero', 'src/challenge', 'scripts']) {
 }
 
 const page = renderPage({ assetRevision: 'check' });
-assert(page.includes('data-molecular-hero'), 'Missing Molecular Universe hero');
-assert(page.includes('data-science-within'), 'Missing The Science Within Challenge section');
-assert(page.includes('Yang tak terlihat, layak dipahami.'), 'Missing headline');
-assert(page.includes('Sinyal napas layak diteliti.'), 'Supporting thesis must be preserved');
-assert(!page.includes('class="lung-figure"'), 'Old lung-figure illustration card must be removed');
-assert(page.includes('https://www.who.int/news-room/fact-sheets/detail/pneumonia'), 'WHO pneumonia reference must be preserved');
-assert(page.includes('Visualisasi konseptual anatomi pernapasan, dunia molekuler, dan penelitian respons sensor.'), 'Conceptual disclosure must be present');
+assert(page.includes('data-anatomy="hero"') && page.includes('data-anatomy="story"'));
+assert(page.includes('Yang tak terlihat, layak dipahami.'));
+assert.equal(page.match(/data-chapter=/g)?.length, 3);
+assert(!/pneumonia/i.test(page.split('id="thermobreath"')[0]));
+assert(page.includes('Ilustrasi anatomi dan konteks penyakit.'));
+assert(page.includes('global-tuberculosis-report-2026'));
 assert(!page.includes('class="breath-figure"'), 'Old boxed breath-figure panel must be removed');
 assert(!page.includes('id="breath-journey"'), 'Archived #breath-journey must not appear in public HTML');
 assert(!page.includes('data-journey-play'), 'Archived journey player controls must not appear in public HTML');

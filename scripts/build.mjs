@@ -5,9 +5,9 @@ import { renderPage } from '../src/page.mjs';
 
 const root = new URL('../', import.meta.url);
 const target = new URL('dist/', root);
-await mkdir(new URL('assets/hero/', target), { recursive: true });
+await rm(new URL('assets/hero/', target), { recursive: true, force: true });
+await mkdir(new URL('assets/biomedical/', target), { recursive: true });
 await rm(new URL('assets/challenge/', target), { recursive: true, force: true });
-await mkdir(new URL('assets/challenge/', target), { recursive: true });
 await cp(new URL('public/', root), target, { recursive: true });
 await rm(new URL('journey', target), { recursive: true, force: true });
 
@@ -16,17 +16,8 @@ for (const file of [
   'site.css',
   'site.mjs',
   'theme.mjs',
-  'hero/molecular-hero.css',
-  'hero/molecular-state.mjs',
-  'hero/molecular-scene.mjs',
-  'hero/molecular-fallback.mjs',
-  'hero/molecular-hero.mjs',
-  'challenge/science-within.css',
-  'challenge/chapter-registry.mjs',
-  'challenge/hotspots.mjs',
-  'challenge/camera-controller.mjs',
-  'challenge/biomedical-scene.mjs',
-  'challenge/science-within.mjs',
+  'biomedical/markup.mjs', 'biomedical/experience.css', 'biomedical/experience.mjs', 'biomedical/anatomy.mjs',
+  'biomedical/threat.mjs', 'biomedical/threat.css', 'biomedical/story.mjs',
   'explorer.mjs',
   'explosion.mjs',
   'product-tour.mjs',

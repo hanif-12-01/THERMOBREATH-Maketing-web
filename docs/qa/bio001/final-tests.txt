@@ -1,0 +1,41 @@
+
+> lint
+> node scripts/check.mjs
+
+Lint, sintaks modul, dan pemeriksaan konten/aset lulus.
+
+> build
+> node scripts/build.mjs
+
+Build statis selesai di dist/.
+✔ GLB integrity, indices and mesh counts respiratory.glb (37.6338ms)
+✔ GLB integrity, indices and mesh counts tissue.glb (11.7192ms)
+✔ Five independent lobes, distinct roots, one anchor per annotation (1.4652ms)
+✔ Both continuous routes share the mouth, trachea and carina then diverge (11.5148ms)
+✔ DOM anchors track orthographic camera when yaw changes (1.5262ms)
+✔ Static claims, sources and navigation are preserved (14.6974ms)
+✔ chapters, variables, and 7 hotspots satisfy content & safety contracts (8.3291ms)
+✔ guided scroll progression is deterministic and 100% reversible with zero drift (5.126ms)
+✔ camera ownership arbitrates cleanly between guided scroll, manual drag, hotspots, and returnToGuided (3.5918ms)
+✔ theme switching preserves manual state, pause freezes time, reset & fallback behave safely (3.2155ms)
+✔ adaptive quality tier selects high/medium/low accurately (0.5838ms)
+✔ state, easing and reversal retain their endpoints (3.5372ms)
+✔ portrait framing leaves enough room for the exploded extent (0.7899ms)
+✔ GLB matches the registry and all hotspot tracks at start, middle and end (38.5596ms)
+✔ quality profile scales particle budget cleanly from desktop to mobile (4.0805ms)
+✔ transform, tick, reforming, and reset follow deterministic timeline across stages A-D (6.254ms)
+✔ pointer & drag damp cleanly back to zero drift on pointerLeave and reset (1.5538ms)
+✔ pause, reducedMotion, and fallback respect state invariants (0.5511ms)
+✔ automatic playback keeps phase and source samples aligned at the boundaries (4.3347ms)
+✔ pause freezes sample, rapid repeats are idempotent, reset and replay reinitialize (5.5381ms)
+✔ step mode presents full data for each phase and can hand over to the clock (1.1549ms)
+✔ the published research excerpt is synthetic and accepts only valid sample and feature shapes (1.7661ms)
+✔ deviceCue synchronizes casing reveal, airflow, electronics, MOS response, and pause clock (2.4973ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 550.6968

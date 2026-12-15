@@ -1,0 +1,50 @@
+[
+  {
+    "width": 1920,
+    "buffer": [
+      569,
+      584
+    ],
+    "status": "ready",
+    "fpsRAF": 28.134411158656,
+    "paint": [
+      [
+        "first-paint",
+        1368
+      ],
+      [
+        "first-contentful-paint",
+        1368
+      ]
+    ],
+    "transfer": 2588833,
+    "glb": [
+      "http://127.0.0.1:4173/biomedical/respiratory.glb"
+    ],
+    "layoutShiftSum": 0
+  },
+  {
+    "width": 390,
+    "buffer": [
+      350,
+      406
+    ],
+    "status": "ready",
+    "fpsRAF": 35.38292184306226,
+    "paint": [
+      [
+        "first-paint",
+        328
+      ],
+      [
+        "first-contentful-paint",
+        328
+      ]
+    ],
+    "transfer": 2684321,
+    "glb": [
+      "http://127.0.0.1:4173/biomedical/respiratory.glb"
+    ],
+    "layoutShiftSum": 0.001968565463597127
+  }
+]

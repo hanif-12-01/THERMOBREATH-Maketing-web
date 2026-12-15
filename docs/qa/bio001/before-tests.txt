@@ -1,0 +1,35 @@
+
+> lint
+> node scripts/check.mjs
+
+Lint, sintaks modul, dan pemeriksaan konten/aset lulus.
+
+> build
+> node scripts/build.mjs
+
+Build statis selesai di dist/.
+✔ chapters, variables, and 7 hotspots satisfy content & safety contracts (3.1121ms)
+✔ guided scroll progression is deterministic and 100% reversible with zero drift (2.1407ms)
+✔ camera ownership arbitrates cleanly between guided scroll, manual drag, hotspots, and returnToGuided (2.1236ms)
+✔ theme switching preserves manual state, pause freezes time, reset & fallback behave safely (2.6613ms)
+✔ adaptive quality tier selects high/medium/low accurately (0.8963ms)
+✔ state, easing and reversal retain their endpoints (1.3494ms)
+✔ portrait framing leaves enough room for the exploded extent (0.5593ms)
+✔ GLB matches the registry and all hotspot tracks at start, middle and end (15.5624ms)
+✔ quality profile scales particle budget cleanly from desktop to mobile (1.6365ms)
+✔ transform, tick, reforming, and reset follow deterministic timeline across stages A-D (3.0102ms)
+✔ pointer & drag damp cleanly back to zero drift on pointerLeave and reset (0.4767ms)
+✔ pause, reducedMotion, and fallback respect state invariants (0.2624ms)
+✔ automatic playback keeps phase and source samples aligned at the boundaries (2.0284ms)
+✔ pause freezes sample, rapid repeats are idempotent, reset and replay reinitialize (2.4001ms)
+✔ step mode presents full data for each phase and can hand over to the clock (0.7996ms)
+✔ the published research excerpt is synthetic and accepts only valid sample and feature shapes (1.3717ms)
+✔ deviceCue synchronizes casing reveal, airflow, electronics, MOS response, and pause clock (1.4338ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 307.8423

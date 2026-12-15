@@ -1,0 +1,328 @@
+.threat {
+  background: var(--white);
+  padding-top: clamp(55px, 6.6vw, 110px);
+  overflow: clip;
+  color: var(--deep);
+}
+.threat header {
+  max-width: 870px;
+  margin-bottom: 14px;
+}
+.threat h2 {
+  margin: 16px 0 0;
+  font-size: clamp(2.3rem, 4.4vw, 4rem);
+  letter-spacing: -0.06em;
+}
+.bio-story {
+  display: grid;
+  grid-template-columns: 43% 53%;
+  gap: 4%;
+  align-items: start;
+}
+.bio-track article {
+  min-height: max(650px, 90svh);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  flex-direction: column;
+  padding-block: 50px;
+  scroll-margin-top: 0;
+}
+.bio-track article + article {
+  border-top: 1px solid var(--line);
+}
+.bio-count {
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  font-size: 0.72rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.bio-count span {
+  opacity: 0.8;
+}
+.bio-track h3,
+.bio-bridge h3 {
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  line-height: 1.13;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.bio-track article > p,
+.bio-bridge p {
+  font-size: clamp(0.97rem, 1.22vw, 1.13rem);
+  color: var(--muted);
+  margin-top: 16px;
+  line-height: 1.68;
+}
+.bio-track a,
+.bio-key a {
+  font-size: 0.79rem;
+  color: var(--accent);
+  text-underline-offset: 4px;
+  display: inline-block;
+  font-weight: 700;
+}
+.bio-track article > a {
+  margin-top: 16px;
+}
+.bio-track a .icon {
+  width: 1.05em;
+  height: 1.05em;
+}
+@media (min-width: 896px) and (max-width: 1150px) {
+  .navigation {
+    gap: 10px;
+  }
+  .navigation a {
+    font-size: 0.73rem;
+  }
+  .nav-layout {
+    gap: 9px;
+  }
+}
+.bio-stage {
+  position: sticky;
+  top: 85px;
+  isolation: isolate;
+  padding-bottom: 12px;
+}
+.bio-stage:before {
+  content: '';
+  position: absolute;
+  inset: 0 -12%;
+  background: radial-gradient(
+    ellipse closest-side,
+    color-mix(in srgb, var(--accent) 14%, var(--white)),
+    transparent
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+.bio-stage .bio-field {
+  height: clamp(305px, calc(100svh - 356px), 640px);
+  margin: 4px auto 10px;
+}
+.bio-stage .bio-orbit {
+  width: min(83%, 60svh);
+}
+.bio-tabs {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: clamp(14px, 2.2vw, 35px);
+}
+.bio-tabs a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.bio-tabs b {
+  font-size: 0.68rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.bio-tabs a:is(:hover, [aria-current='step']) {
+  color: var(--accent);
+  border-color: currentColor;
+}
+.bio-caption {
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-align: center;
+}
+.bio-stats {
+  width: 100%;
+  border-top: 1px solid var(--border);
+  padding-top: 22px;
+  margin-top: 26px;
+}
+.bio-stats h4 {
+  font-size: 1.07rem;
+  letter-spacing: -0.025em;
+}
+.bio-stats h4 span {
+  color: var(--accent);
+}
+.bio-stats > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  margin-top: 15px;
+}
+.bio-stats .bio-gap {
+  font-size: 0.8rem;
+  margin-top: 15px;
+}
+.bio-stats strong {
+  white-space: nowrap;
+  font-size: clamp(1.65rem, 3.1vw, 2.85rem);
+  letter-spacing: -0.05em;
+  line-height: 1.16;
+  color: var(--accent);
+}
+.bio-stats p {
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 8px 0 10px;
+}
+.bio-stats a {
+  font-size: 0.7rem;
+}
+.bio-key {
+  border-block: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding-block: 8px;
+}
+.bio-key summary {
+  padding-block: 12px;
+  font-weight: 800;
+}
+.bio-key dt {
+  font-weight: 800;
+  color: var(--deep);
+  margin-top: 15px;
+}
+.bio-key dd {
+  margin: 4px 0;
+  max-width: 73ch;
+}
+.bio-key img {
+  max-width: 260px;
+}
+.bio-key p {
+  margin: 8px 0;
+}
+.bio-bridge {
+  text-align: center;
+  padding: clamp(56px, 7vw, 98px) 0;
+}
+.bio-bridge p {
+  max-width: 670px;
+  margin: 18px auto 26px;
+}
+@media (min-width: 900px) and (max-height: 720px) {
+  .bio-stage {
+    top: 74px;
+  }
+  .bio-stage .bio-field {
+    height: clamp(265px, calc(100svh - 316px), 450px);
+  }
+  .bio-track article {
+    padding-block: 30px;
+  }
+}
+@media (max-width: 1100px) {
+  .bio-stage .bio-modes .icon {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .bio-story {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .bio-track,
+  .bio-stage {
+    width: 100%;
+  }
+  .bio-track article {
+    min-height: 0;
+    padding-block: 28px;
+  }
+  .bio-stage {
+    position: relative;
+    top: 0;
+    margin: 0 auto 18px;
+  }
+  .bio-stage .bio-field {
+    height: clamp(335px, 95vw, 520px);
+  }
+  .bio-tabs {
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+    position: sticky;
+    top: 62px;
+    background: var(--white);
+    z-index: 3;
+    box-shadow:
+      0 -5px 0 var(--white),
+      0 5px 0 var(--white);
+  }
+  .bio-track article {
+    scroll-margin-top: 44px;
+  }
+  .bio-tabs a {
+    font-size: 0.78rem;
+  }
+  .bio-story[data-enhanced] .bio-track article:not([data-current]) {
+    display: none;
+  }
+  .bio-story[data-enhanced] .bio-track article {
+    border: 0;
+  }
+  .bio-track h3 {
+    font-size: clamp(1.6rem, 6.4vw, 2.25rem);
+  }
+  .bio-count {
+    margin-bottom: 10px;
+  }
+  .bio-track article > p {
+    margin-top: 12px;
+  }
+  .bio-stats > div {
+    gap: 12px;
+  }
+  .bio-stats p {
+    font-size: 0.8rem;
+  }
+  .bio-stats a {
+    font-size: 0.71rem;
+  }
+  .bio-caption {
+    margin-top: 6px;
+  }
+}
+@media (max-width: 430px) {
+  .bio-stage .bio-bar {
+    gap: 2px;
+  }
+  .bio-stage .bio-modes button {
+    padding-inline: 6px;
+    font-size: 0.7rem;
+  }
+  .bio-stage .bio-modes {
+    padding: 1px;
+  }
+}
+@media (max-width: 365px) {
+  .bio-stage .bio-bar {
+    flex-wrap: wrap;
+  }
+  .bio-stage .bio-modes {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-current] .bio-stats {
+    animation: show-stat 0.45s both;
+  }
+  @keyframes show-stat {
+    from {
+      opacity: 0.2;
+      transform: translateY(9px);
+    }
+  }
+}

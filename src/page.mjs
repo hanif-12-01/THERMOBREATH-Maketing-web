@@ -1,7 +1,7 @@
 import { site, navigation, stages, pillars, markets, milestones, team, faq } from './content.mjs';
 import { assemblyPoster, model, views, parts } from './product.mjs';
-import { renderMolecularHero } from './hero/molecular-fallback.mjs';
-import { renderScienceWithin } from './challenge/science-within.mjs';
+import { renderLiving } from './biomedical/markup.mjs';
+import { renderThreat } from './biomedical/threat.mjs';
 import { renderProductTour } from './product-tour.mjs';
 import { renderSimulator } from './simulator-section.mjs';
 import benchmark from '../public/research/soh-baseline.json' with { type: 'json' };
@@ -113,9 +113,9 @@ export function renderPage(meta) {
   <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <script>try{var t=localStorage.getItem('aethera-theme');if(t==='dark'||t==='light'){document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='dark'?'#08192F':'#edf6ff');}}catch(e){}</script>
   <link rel="stylesheet" href="./assets/site.css${assetVersion}">
-  <link rel="stylesheet" href="./assets/hero/molecular-hero.css${assetVersion}">
-  <link rel="stylesheet" href="./assets/challenge/science-within.css${assetVersion}">
-  <noscript><style>@media (max-width: 895px) { .navigation { display: flex; position: static; flex-wrap: wrap; padding: 0; box-shadow: none; border: 0; } }</style></noscript>
+  <link rel="stylesheet" href="./assets/biomedical/experience.css${assetVersion}">
+  <link rel="stylesheet" href="./assets/biomedical/threat.css${assetVersion}">
+  <noscript><style>.bio-stage, .bio-figure .bio-ui[hidden] {display:none!important} .bio-story {display:block} .bio-track article {min-height:0} .bio-track img {max-height:420px;object-fit:contain} @media (max-width: 895px) { .navigation { display: flex; position: static; flex-wrap: wrap; padding: 0; box-shadow: none; border: 0; } }</style></noscript>
   <script type="module" src="./assets/site.mjs${assetVersion}"></script>
   <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: site.name, ...(site.origin && { url: site.origin }) })}</script>
 </head>
@@ -137,11 +137,9 @@ export function renderPage(meta) {
     </div>
   </header>
   <main id="main">
-    ${renderMolecularHero(icon)}
+    ${renderLiving(icon)}
 
-    <div class="discipline-rail"><div class="shell rail-layout">${pillars.map(([name, , , symbol]) => `<a href="#pillars">${icon(symbol)}<span>${name}</span>${icon('diagonal', 'rail-arrow')}</a>`).join('')}</div></div>
-
-    ${renderScienceWithin(icon)}
+    ${renderThreat(icon)}
 
     <section class="tinted section" id="thermobreath" aria-labelledby="product-title">
       <div class="shell">
@@ -236,6 +234,8 @@ export function renderPage(meta) {
       </div>
       ${renderBenchmark()}
     </section>
+
+    <div class="discipline-rail"><div class="shell rail-layout">${pillars.map(([name, , , symbol]) => `<a href="#pillars">${icon(symbol)}<span>${name}</span>${icon('diagonal', 'rail-arrow')}</a>`).join('')}</div></div>
 
     <section class="section dark" id="pillars" aria-labelledby="pillars-title">
       <div class="shell">

@@ -1,0 +1,27 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 8000ms exceeded.
+Call log:
+  - waiting for locator('model-viewer button[data-component="mos_sensor"]')
+    - locator resolved to <button hidden="" type="button" data-marker="4" slot="hotspot-4" aria-pressed="false" class="marker model-marker" data-component="mos_sensor" aria-label="5. Susunan sensor MOS" aria-controls="component-mos_sensor" data-normal="0.00000m 0.00000m -1.00000m" data-position="-0.00800m 0.03700m -0.01000m">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    13 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at .\scripts\explorer_qa.mjs:134:16 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.18.0

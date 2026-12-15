@@ -1,0 +1,520 @@
+.living,
+.threat {
+  --deep: #0b315f;
+  --accent: #196ab9;
+  --pale: #eef7ff;
+  --glass: rgba(255, 255, 255, 0.88);
+  --atmosphere: radial-gradient(ellipse 55% 85% at 76% 44%, #c6e5fb 0%, #e6f4ff 53%, transparent 100%);
+}
+[data-theme='dark'] :is(.living, .threat) {
+  --deep: #eff8ff;
+  --accent: #74caff;
+  --pale: #0a203e;
+  --glass: rgba(15, 42, 72, 0.95);
+  --atmosphere: radial-gradient(ellipse 55% 85% at 76% 44%, #194c79, #0d2b50 54%, transparent 98%);
+}
+.living {
+  position: relative;
+  overflow: clip;
+  background: var(--atmosphere), linear-gradient(116deg, var(--white) 12%, var(--pale));
+}
+.living-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: 49% 51%;
+  align-items: center;
+  min-height: clamp(670px, calc(100svh - 70px), 1010px);
+}
+.living-copy {
+  z-index: 2;
+  position: relative;
+  padding: 60px 0 98px;
+  pointer-events: none;
+}
+.living-copy a {
+  pointer-events: auto;
+}
+.living .eyebrow,
+.threat .eyebrow {
+  color: var(--accent);
+  font-size: clamp(0.7rem, 0.82vw, 0.8rem);
+  letter-spacing: 0.17em;
+}
+.living .eyebrow:before,
+.threat .eyebrow:before {
+  width: 32px;
+  height: 2px;
+}
+.living h1 {
+  margin: 25px 0 27px;
+  font-size: clamp(3.2rem, 5.17vw, 5.1rem);
+  font-weight: 800;
+  letter-spacing: -0.068em;
+  line-height: 1.07;
+  color: var(--deep);
+}
+.living h1 em {
+  color: var(--accent);
+  font-style: normal;
+}
+.living-lead {
+  max-width: 33rem;
+  font-size: clamp(1rem, 1.28vw, 1.22rem);
+  color: var(--muted);
+  line-height: 1.72;
+  letter-spacing: -0.012em;
+}
+.living-actions {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 34px;
+}
+.living .button,
+.threat .button {
+  border-radius: 40px;
+  padding: 14px 22px;
+  background: #175eac;
+  color: white;
+  min-height: 52px;
+  box-shadow: 0 9px 25px #16599c26;
+  font-size: 0.87rem;
+}
+.living .button:hover,
+.threat .button:hover {
+  background: #103e79;
+}
+.living .text-link {
+  font-size: 0.84rem;
+  text-decoration: none;
+  min-height: 44px;
+  color: var(--deep);
+}
+.living .text-link:hover {
+  text-decoration: underline;
+}
+.bio-next {
+  position: absolute;
+  bottom: 35px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 700;
+  text-decoration: none;
+}
+.bio-next .icon {
+  transform: rotate(90deg);
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  width: 33px;
+  height: 33px;
+  padding: 7px;
+}
+.bio-figure {
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  isolation: isolate;
+}
+.living .bio-figure {
+  width: 114%;
+  margin-left: -5%;
+}
+.bio-field {
+  position: relative;
+  width: 100%;
+  height: clamp(490px, calc(100svh - 240px), 800px);
+  margin-top: 10px;
+}
+.bio-orbit {
+  width: 85%;
+  aspect-ratio: 1;
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #549ed045;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.bio-orbit:before,
+.bio-orbit:after {
+  content: '';
+  position: absolute;
+  inset: 5.5%;
+  border: 1px dashed #438ac341;
+  border-radius: 50%;
+}
+.bio-orbit:after {
+  inset: 12%;
+  border-style: solid;
+  opacity: 0.65;
+}
+.bio-poster,
+.bio-canvas,
+.bio-stream,
+.bio-pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bio-poster {
+  mask-image: linear-gradient(black 81%, transparent 99%);
+}
+.bio-canvas {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.bio-canvas:active {
+  cursor: grabbing;
+}
+.bio-figure:not([data-status='ready']) .bio-canvas,
+.bio-figure[data-static-detail] .bio-canvas {
+  visibility: hidden;
+}
+[data-status='ready']:not([data-static-detail]) > .bio-field .bio-poster {
+  visibility: hidden;
+}
+.bio-pins,
+.bio-stream {
+  pointer-events: none;
+}
+.bio-stream {
+  fill: none;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px #b7fbff);
+}
+.air-base {
+  stroke: #0083b5;
+  stroke-width: 0.79;
+  opacity: 0.65;
+}
+.air-dot {
+  stroke: #e0ffff;
+  stroke-width: 0.53;
+  stroke-dasharray: 1.4 4;
+}
+.bio-direction {
+  position: absolute;
+  top: 10%;
+  left: 6%;
+  background: var(--glass);
+  color: var(--deep);
+  padding: 6px 13px;
+  border-radius: 30px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.bio-pins button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  padding: 0;
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  --spot: #1476ba;
+}
+.bio-pins i {
+  height: 17px;
+  width: 17px;
+  background: var(--spot);
+  border: 4px solid white;
+  box-shadow:
+    0 0 0 6px #ffffff52,
+    0 2px 12px #082b5c75;
+  border-radius: 50%;
+}
+.bio-pins button:is(:hover, [aria-pressed='true']) i {
+  box-shadow:
+    0 0 0 9px #86e4ff80,
+    0 2px 9px #0b3673;
+}
+.bio-pins [data-pin='Pathology'] {
+  --spot: #dd821c;
+}
+.bio-pins span {
+  position: absolute;
+  left: calc(50% + clamp(36px, 5vw, 82px));
+  font-size: 0.79rem;
+  white-space: nowrap;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--deep);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 6px 13px;
+  background: var(--glass);
+}
+.bio-pins span:before {
+  content: '';
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: clamp(27px, calc(5vw - 9px), 73px);
+  height: 1px;
+  background: var(--spot);
+}
+.bio-pins .to-left span {
+  left: auto;
+  right: calc(50% + clamp(36px, 5vw, 82px));
+}
+.bio-pins .to-left span:before {
+  left: 100%;
+}
+.bio-figure:not([data-status='fallback']) .bio-ui[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+.bio-figure[data-status='fallback'] .bio-note {
+  padding-top: 14px;
+}
+.bio-figure[data-static-detail] .bio-pins {
+  visibility: hidden;
+}
+.bio-figure[data-status='ready'] .bio-field {
+  overflow: clip;
+  overflow-clip-margin: 5px;
+}
+.bio-figure .bio-canvas:focus-visible {
+  outline-offset: -4px;
+}
+.bio-ui {
+  z-index: 2;
+  width: min(100%, 480px);
+  margin-top: -17px;
+}
+.bio-bar,
+.bio-modes,
+.bio-detail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.bio-modes,
+.bio-tool,
+.bio-detail button {
+  border-radius: 40px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+  box-shadow: 0 5px 20px #0a315711;
+}
+.bio-modes {
+  padding: 3px;
+  gap: 1px;
+}
+.bio-modes button,
+.bio-tool,
+.bio-detail button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--deep);
+}
+.bio-modes button {
+  background: none;
+  border: 0;
+  border-radius: 26px;
+}
+.bio-modes button:hover,
+.bio-tool:hover,
+.bio-detail button:hover {
+  background: var(--pale);
+}
+.bio-modes [aria-pressed='true'],
+.bio-modes [aria-pressed='true']:hover {
+  color: white;
+  background: #175eac;
+}
+.bio-tool {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  flex: none;
+}
+.bio-range {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  min-height: 45px;
+}
+.bio-range input {
+  width: 35%;
+  accent-color: var(--accent);
+  height: 38px;
+  cursor: ew-resize;
+  margin: 0;
+}
+.bio-range output {
+  min-width: 3.3em;
+  font-variant-numeric: tabular-nums;
+}
+.bio-note {
+  text-align: center;
+  max-width: min(96%, 495px);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  min-height: 4.5em;
+  color: var(--muted);
+  padding: 0 6px;
+}
+.bio-detail {
+  margin: 6px 0;
+}
+@media (max-width: 1100px) {
+  .living-lead {
+    max-width: 90%;
+  }
+  .living-actions {
+    gap: 8px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .living .bio-figure {
+    width: 108%;
+  }
+  .bio-field {
+    max-height: 61vw;
+  }
+}
+@media (max-width: 899px) {
+  .living-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .living {
+    background:
+      radial-gradient(
+        ellipse 95% 41% at 53% 72%,
+        color-mix(in srgb, var(--accent) 16%, var(--pale)),
+        transparent
+      ),
+      var(--white);
+  }
+  .living-copy {
+    padding: 42px 0 0;
+  }
+  .living h1 {
+    font-size: clamp(2.6rem, 9.5vw, 4.4rem);
+    margin: 16px 0 18px;
+  }
+  .living h1 em br {
+    display: none;
+  }
+  .living h1 em br:after {
+    content: ' ';
+  }
+  .living-lead {
+    max-width: 550px;
+  }
+  .living-actions {
+    margin-top: 20px;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px 20px;
+  }
+  .living .bio-figure,
+  .bio-figure {
+    width: 100%;
+    margin: 0 auto;
+  }
+  .bio-field {
+    max-height: none;
+    height: clamp(370px, 104vw, 620px);
+  }
+  .bio-orbit {
+    width: min(95%, 550px);
+  }
+  .bio-next {
+    position: relative;
+    bottom: auto;
+    align-self: center;
+    margin: 4px auto 24px;
+  }
+}
+@media (max-width: 600px) {
+  .living-copy {
+    padding-top: 32px;
+  }
+  .living h1 {
+    font-size: clamp(2rem, 10.6vw, 3.75rem);
+  }
+  .living h1 em br {
+    display: initial;
+  }
+  .living .eyebrow,
+  .threat .eyebrow {
+    font-size: 0.63rem;
+  }
+  .living-lead {
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+  .living .button {
+    font-size: 0.8rem;
+    padding: 12px 17px;
+    min-height: 46px;
+  }
+  .living-actions {
+    gap: 0;
+  }
+  .living .text-link {
+    font-size: 0.76rem;
+  }
+  .bio-bar {
+    gap: 4px;
+  }
+  .bio-modes button,
+  .bio-detail button {
+    padding: 0 9px;
+    font-size: 0.73rem;
+  }
+  .bio-tool {
+    width: 44px;
+    height: 44px;
+  }
+  .bio-modes .icon {
+    display: none;
+  }
+  .bio-pins span {
+    font-size: 0.68rem;
+    padding: 4px 7px;
+    left: calc(50% + 21px);
+  }
+  .bio-pins .to-left span {
+    right: calc(50% + 21px);
+  }
+  .bio-pins span:before {
+    width: 13px;
+  }
+  .bio-note {
+    font-size: 0.77rem;
+  }
+  .bio-ui {
+    margin-top: -6px;
+  }
+}

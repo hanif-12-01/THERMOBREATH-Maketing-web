@@ -2,7 +2,7 @@ export const site = {
   name: 'Aethera',
   product: 'THERMOBREATH',
   tagline: 'Membaca napas. Membuka kemungkinan.',
-  description: 'Aethera mengembangkan THERMOBREATH, konsep E-Nose berbasis AI untuk meneliti pendekatan skrining awal pneumonia melalui pola respons sensor terhadap senyawa dalam napas.',
+  description: 'Aethera meneliti potensi analisis napas untuk mendukung skrining awal tuberkulosis. Jelajahi sistem pernapasan, tantangan penemuan TBC, dan konsep THERMOBREATH.',
   origin: '',
   email: '',
   draft: true,
@@ -10,7 +10,7 @@ export const site = {
 };
 
 export const navigation = [
-  ['Beranda', 'home'], ['THERMOBREATH', 'thermobreath'], ['Teknologi', 'technology'],
+  ['Beranda', 'home'], ['Tantangan', 'the-science-within'], ['THERMOBREATH', 'thermobreath'], ['Teknologi', 'technology'],
   ['Aplikasi', 'applications'], ['Progres', 'progress'], ['Tim', 'team'], ['Kontak', 'contact'],
 ];
 

@@ -1,0 +1,43 @@
+{
+  "license": "BodyParts3D, © Database Center for Life Science (DBCLS), CC BY-SA 2.1 Japan. Adapted by Aethera. See credits.txt",
+  "units": "1 unit = 100 mm in respiratory, microscopic details illustrative",
+  "motion": "Breathing_Idle 5 s. Inhale 0-2.5, Exhale 2.5-5. Reveal, Lung Explore and Tissue Focus by web camera.",
+  "respiratory.glb": {
+    "bytes": 2168952,
+    "triangles": 118251,
+    "meshes": {
+      "Bronchial_Tree_Left": 5130,
+      "Bronchial_Tree_Right": 5244,
+      "Bronchus_Left": 200,
+      "Bronchus_Right": 200,
+      "Lung_Left_Lower": 12400,
+      "Lung_Left_Upper": 12400,
+      "Lung_Right_Lower": 12400,
+      "Lung_Right_Middle": 10564,
+      "Lung_Right_Upper": 12400,
+      "Oral_Airway": 248,
+      "Outer_Body": 42285,
+      "Trachea": 236,
+      "Tracheal_Rings": 4544
+    },
+    "sha256": "6ea62d90c606d1525be6b5c024ac379e17ead6a52eb4c4b150ad9d2e9fc59ea9",
+    "clips": [
+      "Breathing_Idle"
+    ]
+  },
+  "tissue.glb": {
+    "bytes": 863000,
+    "triangles": 46872,
+    "meshes": {
+      "Alveolar_Ducts": 8096,
+      "Alveolar_Structure": 15624,
+      "Bronchiole": 248,
+      "Capillary_Network": 1488,
+      "Granuloma_Core": 168,
+      "Immune_Cells": 19824,
+      "Mycobacterium_tuberculosis": 1424
+    },
+    "sha256": "124084d7c88b0f3a3e4ceaa17ff257317c813392d15a1514bb35a19df7120930",
+    "clips": []
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "fpsRAF": 29.523735529493432,
+  "paint": [
+    [
+      "first-paint",
+      2076
+    ],
+    [
+      "first-contentful-paint",
+      2076
+    ]
+  ],
+  "transfer": 366402,
+  "glb": []
+}

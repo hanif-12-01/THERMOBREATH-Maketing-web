@@ -1,0 +1,12 @@
+BodyParts3D, © Database Center for Life Science (DBCLS).
+BodyParts3D / Anatomography 4.3. CC BY-SA 2.1 Japan.
+https://creativecommons.org/licenses/by-sa/2.1/jp/
+https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc
+Mesh archive by O. Case, https://doi.org/10.5281/zenodo.22727172
+
+Aethera adapted FJ2810, FJ6595 through FJ6612. The torso was cropped and simplified.
+Lung segments were regrouped into lobes, remeshed, smoothed and animated.
+Airway paths were drawn using FJ6533, FJ6583 and FJ6588 as positional references.
+The resulting anatomical models and derived illustrations are distributed under the
+same CC BY-SA 2.1 Japan terms. No endorsement implied. Microscopic structures,
+proportions and motion are illustrative. No clinical validation.

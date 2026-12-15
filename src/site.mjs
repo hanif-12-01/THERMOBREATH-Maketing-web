@@ -1,6 +1,6 @@
 import { activateExplorer } from './explorer.mjs';
-import { activateMolecularHero } from './hero/molecular-hero.mjs';
-import { activateScienceWithin } from './challenge/science-within.mjs';
+import { activateAnatomy } from './biomedical/experience.mjs';
+import { activateStory } from './biomedical/story.mjs';
 import { activateProductTour } from './product-tour.mjs';
 import { activateTheme } from './theme.mjs';
 
@@ -49,8 +49,8 @@ const redirectBreathJourney = () => {
 };
 redirectBreathJourney();
 window.addEventListener('hashchange', redirectBreathJourney);
-activateMolecularHero(find(document, '[data-molecular-hero]', HTMLElement), reducedMotion);
-activateScienceWithin(find(document, '[data-science-within]', HTMLElement), reducedMotion);
+activateAnatomy(find(document, '#home [data-anatomy]', HTMLElement), reducedMotion);
+activateStory(find(document, '#the-science-within', HTMLElement), reducedMotion);
 
 const topbar = find(document, '.topbar', HTMLElement);
 const navSections = [...navigation.querySelectorAll('a')].map((link) => ({
