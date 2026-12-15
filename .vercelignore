@@ -1,0 +1,6 @@
+.internal-review/
+docs/
+dist/
+.env*
+*.blend1
+__pycache__/
