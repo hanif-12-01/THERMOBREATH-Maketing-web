@@ -1,0 +1,20 @@
+{
+  "passed": [
+    "Overflow 390px = 0",
+    "Touch drag updates 3D anchor",
+    "Overflow 768px = 0",
+    "Overflow 1024px = 0",
+    "Overflow 1366px = 0",
+    "Overflow 1440px = 0",
+    "Overflow 1920px = 0",
+    "Missing granuloma GLB uses a static cutaway and retains back control",
+    "offline-glb poster + CTA",
+    "no-webgl poster + CTA",
+    "no-js poster + CTA",
+    "Three chapters + statistics without JS",
+    "slow poster + CTA",
+    "context-loss poster + CTA",
+    "No page exceptions"
+  ],
+  "errors": []
+}

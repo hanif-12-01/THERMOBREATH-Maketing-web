@@ -1,43 +1,260 @@
 {
-  "license": "BodyParts3D, © Database Center for Life Science (DBCLS), CC BY-SA 2.1 Japan. Adapted by Aethera. See credits.txt",
-  "units": "1 unit = 100 mm in respiratory, microscopic details illustrative",
-  "motion": "Breathing_Idle 5 s. Inhale 0-2.5, Exhale 2.5-5. Reveal, Lung Explore and Tissue Focus by web camera.",
+ "generator": "Blender 5.3.0 / working/v2 (Aethera Biomedical v2)",
+ "master": "source/Aethera_Biomedical_v2_Master.blend",
+ "license": "Anatomy: BodyParts3D 4.3 (c) DBCLS, CC BY-SA 2.1 JP, adapted. Derived models distributed under CC BY-SA 2.1 JP. See documentation/v2/LICENSES.md",
+ "review_status": "PENDING_BIOMEDICAL_REVIEW - anatomy, lesions and microscopic structures are not clinically validated",
+ "units": {
+  "respiratory": "1 unit = 100 mm (BodyParts3D frame)",
+  "alveoli": "illustrative, 1 unit ~ 100 um",
+  "granuloma": "illustrative, 1 unit ~ 1 mm",
+  "mycobacterium": "illustrative, 1 unit ~ 1 um"
+ },
+ "axes": "glTF Y-up, +Z = anterior, +X = patient left",
+ "assets": {
   "respiratory.glb": {
-    "bytes": 2168952,
-    "triangles": 118251,
-    "meshes": {
-      "Bronchial_Tree_Left": 5130,
-      "Bronchial_Tree_Right": 5244,
-      "Bronchus_Left": 200,
-      "Bronchus_Right": 200,
-      "Lung_Left_Lower": 12400,
-      "Lung_Left_Upper": 12400,
-      "Lung_Right_Lower": 12400,
-      "Lung_Right_Middle": 10564,
-      "Lung_Right_Upper": 12400,
-      "Oral_Airway": 248,
-      "Outer_Body": 42285,
-      "Trachea": 236,
-      "Tracheal_Rings": 4544
-    },
-    "sha256": "6ea62d90c606d1525be6b5c024ac379e17ead6a52eb4c4b150ad9d2e9fc59ea9",
-    "clips": [
-      "Breathing_Idle"
+   "bytes": 5155900,
+   "sha256": "155e28cd1c4b53e90193f02f4a179cc7aed6b2459392b5dc8491ae9bffbd09b9",
+   "triangles": 194240,
+   "meshes": {
+    "Bronchial_Tree_Left": 13000,
+    "Bronchial_Tree_Right": 13000,
+    "Bronchial_Tree_Right_Cutaway": 11906,
+    "Bronchus_Left": 4132,
+    "Bronchus_Right": 4450,
+    "Clavicle_Left": 900,
+    "Clavicle_Right": 900,
+    "Diaphragm": 5997,
+    "Great_Vessels": 3500,
+    "Heart": 8993,
+    "Hilar_Lymph_Nodes": 2080,
+    "Larynx": 5000,
+    "Lung_Left_Lower": 7499,
+    "Lung_Left_Upper": 7500,
+    "Lung_Right_Cutaway": 16274,
+    "Lung_Right_Lower": 7500,
+    "Lung_Right_Middle": 7500,
+    "Lung_Right_Upper": 7500,
+    "Outer_Body": 24879,
+    "Ribs_Left": 6999,
+    "Ribs_Right": 7000,
+    "Sternum": 1599,
+    "TB_Caseous_Debris": 1120,
+    "TB_Cavity": 6008,
+    "TB_Nodules": 4000,
+    "Thoracic_Spine": 7000,
+    "Trachea": 4996,
+    "Upper_Airway": 3008
+   },
+   "clips": [
+    "Breathing_Cycle",
+    "Lobes_Separate",
+    "TB_Progression"
+   ],
+   "morph_targets": {
+    "Bronchial_Tree_Left": [
+     "Inhale"
+    ],
+    "Bronchial_Tree_Right": [
+     "Inhale"
+    ],
+    "Bronchial_Tree_Right_Cutaway": [
+     "Inhale"
+    ],
+    "Diaphragm": [
+     "Inhale"
+    ],
+    "Hilar_Lymph_Nodes": [
+     "Early"
+    ],
+    "Lung_Left_Lower": [
+     "Inhale"
+    ],
+    "Lung_Left_Upper": [
+     "Inhale"
+    ],
+    "Lung_Right_Cutaway": [
+     "Inhale"
+    ],
+    "Lung_Right_Lower": [
+     "Inhale"
+    ],
+    "Lung_Right_Middle": [
+     "Inhale"
+    ],
+    "Lung_Right_Upper": [
+     "Inhale"
+    ],
+    "Outer_Body": [
+     "Inhale"
+    ],
+    "Ribs_Left": [
+     "Inhale"
+    ],
+    "Ribs_Right": [
+     "Inhale"
+    ],
+    "TB_Caseous_Debris": [
+     "Early"
+    ],
+    "TB_Cavity": [
+     "Early"
+    ],
+    "TB_Nodules": [
+     "Early"
     ]
+   },
+   "anchors": {
+    "Breath": [
+     0.0203,
+     2.1448,
+     1.0146
+    ],
+    "Bronchi": [
+     0.0019,
+     0.3219,
+     -0.0025
+    ],
+    "Cutaway": [
+     -0.6,
+     0.1,
+     0.1252
+    ],
+    "Diaphragm": [
+     0.45,
+     -0.75,
+     0.55
+    ],
+    "Heart": [
+     0.1742,
+     -0.2296,
+     0.6423
+    ],
+    "Larynx": [
+     0.0,
+     1.6823,
+     0.3368
+    ],
+    "Lung_Left": [
+     0.9616,
+     -0.082,
+     0.8024
+    ],
+    "Lung_Right": [
+     -0.873,
+     0.1511,
+     0.6659
+    ],
+    "Pathology": [
+     -0.4802,
+     0.3548,
+     0.2552
+    ],
+    "Tissue": [
+     -0.9258,
+     -0.8447,
+     0.5615
+    ],
+    "Trachea": [
+     -0.0057,
+     0.9065,
+     0.1125
+    ]
+   }
   },
-  "tissue.glb": {
-    "bytes": 863000,
-    "triangles": 46872,
-    "meshes": {
-      "Alveolar_Ducts": 8096,
-      "Alveolar_Structure": 15624,
-      "Bronchiole": 248,
-      "Capillary_Network": 1488,
-      "Granuloma_Core": 168,
-      "Immune_Cells": 19824,
-      "Mycobacterium_tuberculosis": 1424
-    },
-    "sha256": "124084d7c88b0f3a3e4ceaa17ff257317c813392d15a1514bb35a19df7120930",
-    "clips": []
+  "alveoli.glb": {
+   "bytes": 2927580,
+   "sha256": "f648000c7f0074a840406b1c0413340588516237fb7c2885f6b268e261e7e548",
+   "triangles": 127337,
+   "meshes": {
+    "Alveolar_Macrophages": 5000,
+    "Alveolar_Sacs": 51999,
+    "Bronchiole": 14727,
+    "Capillary_Network": 44267,
+    "Pulmonary_Arteriole": 4464,
+    "Pulmonary_Venule": 6880
+   },
+   "clips": [
+    "Alveoli_Breathing"
+   ],
+   "morph_targets": {
+    "Alveolar_Macrophages": [
+     "Inhale"
+    ],
+    "Alveolar_Sacs": [
+     "Inhale"
+    ],
+    "Bronchiole": [
+     "Inhale"
+    ],
+    "Capillary_Network": [
+     "Inhale"
+    ],
+    "Pulmonary_Arteriole": [
+     "Inhale"
+    ],
+    "Pulmonary_Venule": [
+     "Inhale"
+    ]
+   },
+   "anchors": {}
+  },
+  "granuloma.glb": {
+   "bytes": 2901432,
+   "sha256": "7346e97ce6f296b3ca31860b3b458818db5a617e7cde4f758aa315ea8c2ed077",
+   "triangles": 115596,
+   "meshes": {
+    "Caseous_Necrosis": 2686,
+    "Cell_Nuclei": 11662,
+    "Epithelioid_Macrophages": 50976,
+    "Fibrotic_Capsule": 20832,
+    "Langhans_Giant_Cells": 1374,
+    "Lymphocyte_Cuff": 23986,
+    "Mycobacteria_in_Granuloma": 4080
+   },
+   "clips": [
+    "Granuloma_Formation"
+   ],
+   "morph_targets": {
+    "Caseous_Necrosis": [
+     "Early"
+    ],
+    "Cell_Nuclei": [
+     "Dispersed"
+    ],
+    "Epithelioid_Macrophages": [
+     "Dispersed"
+    ],
+    "Fibrotic_Capsule": [
+     "Early"
+    ],
+    "Langhans_Giant_Cells": [
+     "Dispersed"
+    ]
+   },
+   "anchors": {}
+  },
+  "mycobacterium.glb": {
+   "bytes": 1780984,
+   "sha256": "9a345f2ee36b2fe22130d9c58616fbeac7ffeda90400fc75a35f091f933337d8",
+   "triangles": 92440,
+   "meshes": {
+    "Mtb_Arabinogalactan": 8636,
+    "Mtb_Capsule": 7796,
+    "Mtb_Cytoplasm": 9812,
+    "Mtb_Lipid_Inclusions": 640,
+    "Mtb_Mycolic_Acid_Layer": 8244,
+    "Mtb_Nucleoid_DNA": 14400,
+    "Mtb_Peptidoglycan": 9028,
+    "Mtb_Plasma_Membrane": 9420,
+    "Mtb_Ribosomes": 5200,
+    "Mtb_Cord": 19264
+   },
+   "clips": [
+    "Bacillus_Drift",
+    "Envelope_Explode"
+   ],
+   "morph_targets": {},
+   "anchors": {}
   }
+ }
 }

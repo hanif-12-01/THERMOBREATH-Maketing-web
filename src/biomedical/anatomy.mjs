@@ -1,11 +1,16 @@
-// Restricted glTF 2.0 profile for the two local, pre-transformed Blender exports.
+// Three.js stage for the Blender-produced Biomedical Experience assets.
+// Blender owns modelling, materials, morph targets and animation clips (see
+// Asset Blender/Biomedical Experience/working/v2). This module only loads the
+// GLBs, renders them, drives the clips, shows hotspots and airflow particles.
+const THREE_URL = new URL('../../vendor/three/three-bio.min.mjs', import.meta.url);
 const requests = new Map();
+
 export function load(name) {
   if (!requests.has(name)) {
-    const request = fetch('./biomedical/' + name, { signal: AbortSignal.timeout(14000) })
+    const request = fetch('./biomedical/' + name, { signal: AbortSignal.timeout(20000) })
       .then((response) => {
         if (!response.ok) throw Error('Asset unavailable');
-        return name.endsWith('.json') ? response.json() : response.arrayBuffer().then(decode);
+        return name.endsWith('.json') ? response.json() : response.arrayBuffer();
       })
       .catch((error) => {
         requests.delete(name);
@@ -16,277 +21,362 @@ export function load(name) {
   return requests.get(name);
 }
 
+// Dependency-free GLB inspection (tests, integrity checks): JSON chunk, anchors,
+// mesh node names and animation clip names. Rendering uses GLTFLoader.
 export function decode(bytes) {
   const data = new DataView(bytes);
   if (
+    bytes.byteLength < 28 ||
     data.getUint32(0, true) !== 0x46546c67 ||
     data.getUint32(4, true) !== 2 ||
     data.getUint32(8, true) !== bytes.byteLength
   )
     throw Error('Invalid GLB');
   const length = data.getUint32(12, true);
-  const doc = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, length)));
-  const start = 28 + length;
-  function attribute(i) {
-    const a = doc.accessors[i],
-      view = doc.bufferViews[a.bufferView];
-    const Type = { 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }[a.componentType];
-    if (view.byteStride || !Type) throw Error('Unsupported attribute');
-    return new Type(
-      bytes,
-      start + (view.byteOffset || 0) + (a.byteOffset || 0),
-      a.count * (a.type === 'VEC3' ? 3 : 1),
-    );
-  }
-  const meshes = [],
-    anchors = {};
-  for (const node of doc.nodes) {
-    if (node.name.startsWith('Anchor_')) anchors[node.name.slice(7)] = node.translation;
-    if (node.mesh == null) continue;
-    const p = doc.meshes[node.mesh].primitives[0];
-    const position = attribute(p.attributes.POSITION),
-      normal = attribute(p.attributes.NORMAL);
-    const index = attribute(p.indices);
-    if (normal.length !== position.length || !index.length) throw Error('Missing geometry');
-    meshes.push({ name: node.name, position, normal, index });
+  const json = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, length)));
+  const anchors = {};
+  const meshes = [];
+  for (const node of json.nodes) {
+    if (node.name.startsWith('Anchor_')) anchors[node.name.slice(7)] = node.translation || [0, 0, 0];
+    if (node.mesh != null) meshes.push(node.name);
   }
   if (!meshes.length) throw Error('Empty anatomy');
-  return { meshes, anchors };
+  return { json, anchors, meshes, animations: (json.animations || []).map((a) => a.name) };
 }
 
-// Camera coordinates match the orthographic projection used by the vertex shader.
-// The same matrix projects DOM callouts and the two continuous airflow paths.
+// Orthographic view used both by the WebGL camera and by the DOM hotspots.
 export function projection({ yaw, pitch, height, center, aspect }) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw),
     u = Math.cos(pitch),
     v = Math.sin(pitch);
-  const rot = new Float32Array([c, v * s, -u * s, 0, u, v, s, -v * c, u * c]);
   const k = 2 / height,
     xScale = k / aspect;
   return {
-    rot,
-    k,
-    xScale,
+    yaw,
+    pitch,
+    height,
     center,
+    aspect,
+    right: [c, 0, s],
+    up: [v * s, u, -v * c],
+    back: [-s * u, v, c * u],
     project([x, y, z]) {
       return [50 + 50 * xScale * (c * x + s * z), 50 - 50 * k * (v * s * x + u * y - v * c * z - center)];
     },
   };
 }
 
-const vertex = `#version 300 es
-layout(location=0) in vec3 aPosition;
-layout(location=1) in vec3 aNormal;
-uniform mat3 rot;
-uniform vec3 zoom;
-uniform float breath;
-out vec3 n;
-out vec3 p;
-void main(){
-  p=aPosition*(vec3(1.)+breath*vec3(.025,.034,.030));
-  p.y-=breath*.039;
-  vec3 world=rot*p;
-  n=normalize(rot*aNormal);
-  gl_Position=vec4(world.x*zoom.x,(world.y-zoom.z)*zoom.y,-world.z*.14,1.);
-}`;
-const fragment = `#version 300 es
-precision highp float;
-in vec3 n;
-in vec3 p;
-uniform float night, reveal, focus, pathology;
-uniform vec3 marker;
-uniform vec3 tint;
-uniform int layer;
-out vec4 outColor;
-void main(){
-  vec3 N=normalize(n);
-  float diffuse=clamp(dot(N,normalize(vec3(-.63,.68,.61)))*.56+.52,0.,1.);
-  float edge=pow(1.-max(.0,N.z),2.4);
-  float spec=pow(max(dot(normalize(vec3(-.43,.6,1.)),N),0.),24.);
-  float rim=pow(max(dot(normalize(vec3(.85,.25,.24)),N),0.),3.);
-  vec3 sky=vec3(.51,.87,1.);
-  vec3 color;
-  float alpha=1.;
-  if(layer==1){
-    vec3 shadow=mix(vec3(.12,.31,.54),vec3(.038,.13,.26),night);
-    vec3 top=mix(vec3(.81,.935,1.),vec3(.46,.73,.93),night);
-    color=mix(shadow,top,diffuse)+sky*(.36*rim+.17*spec);
-    color=mix(color,mix(vec3(.16,.48,.72),sky,night),edge*.72);
-    float chest=1.-smoothstep(1.29,2.18,p.y);
-    float inner=exp(-.63*p.x*p.x-.26*p.y*p.y);
-    alpha=1.-reveal*(.10+.32*chest+.69*inner);
-    alpha=clamp(alpha+edge*.13,.07,1.);
-    alpha*=smoothstep(-2.21,-1.23,p.y);
-  } else if(layer==2){
-    float grain=.018*sin(p.y*82.+sin(p.x*38.)*3.)*cos(p.z*76.+p.x*32.);
-    color=mix(tint*vec3(.52,.34,.49),tint*1.0,diffuse)+vec3(.14,.19,.18)*spec+grain;
-    color+=vec3(.22,.22,.24)*rim+edge*vec3(.20,.12,.10);
-    if(pathology>0.){
-      float r=distance(p,marker);
-      float spot=1.-smoothstep(.14,.30,r+.012*sin(p.x*79.)*sin(p.y*68.));
-      color=mix(color,vec3(1.,.64,.21)*(.7+.36*diffuse),spot);
-    }
-  } else {
-    color=tint*(.47+.58*diffuse)+sky*(.14*spec+.13*rim+.13*edge);
-    if(layer==3) alpha=mix(.95,.33,pathology);
-  }
-  color=mix(color,vec3(.64,.97,1.),focus*.38);
-  outColor=vec4(color,alpha);
-}`;
+const SKELETON = /^(Ribs_|Sternum|Clavicle_|Thoracic_Spine)/;
+const LESION = /^(TB_|Hilar_)/;
+const CUTAWAY = /Cutaway/;
+const FOCUS = {
+  Trachea: /^(Trachea|Larynx)/,
+  Bronchi: /^Bronch/,
+  Lung_Right: /^Lung_(Left|Right)_(Upper|Middle|Lower)$/,
+  Breath: /^Upper_Airway/,
+  Diaphragm: /^Diaphragm/,
+  Pathology: LESION,
+};
+const DETAIL_FILE = { Tissue: 'alveoli.glb', Pathology: 'granuloma.glb', bacillus: 'mycobacterium.glb' };
+export const detailFile = (key) => DETAIL_FILE[key];
 
-export function createRenderer(canvas) {
-  const gl = canvas.getContext('webgl2', {
-    alpha: true,
-    stencil: true,
-    antialias: false,
-    powerPreference: 'low-power',
-  });
-  if (!gl) throw Error('WebGL2 unavailable');
-  const program = gl.createProgram();
-  for (const [type, code] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
-  ]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, code);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
+function visibleIn(key, mode) {
+  if (SKELETON.test(key)) return mode === 'human';
+  if (key === 'Upper_Airway') return mode === 'flow';
+  if (CUTAWAY.test(key) || LESION.test(key)) return mode === 'tb';
+  if (mode === 'tb' && (/^Lung_Right_(Upper|Middle|Lower)$/.test(key) || key === 'Bronchial_Tree_Right')) return false;
+  return true;
+}
+
+export async function createRenderer(canvas) {
+  const T = await import(THREE_URL.href);
+  const gl = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  gl.setPixelRatio(1);
+  gl.setClearColor(0x000000, 0);
+  gl.outputColorSpace = T.SRGBColorSpace;
+  gl.toneMapping = T.ACESFilmicToneMapping;
+  gl.toneMappingExposure = 1.08;
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 80);
+  scene.add(camera);
+  const hemi = new T.HemisphereLight(0xe8f6ff, 0x6a5060, 1.25);
+  scene.add(hemi);
+  const key = new T.DirectionalLight(0xffffff, 2.1);
+  const rim = new T.DirectionalLight(0x9fdcff, 1.1);
+  key.position.set(-4, 5, 6);
+  rim.position.set(5, 2, -4);
+  for (const light of [key, rim]) {
+    camera.add(light);
+    camera.add(light.target);
+    light.target.position.set(0, 0, -20);
   }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-  gl.useProgram(program);
-  const loc = Object.fromEntries(
-    'rot zoom breath night reveal focus pathology marker tint layer'
-      .split(' ')
-      .map((k) => [k, gl.getUniformLocation(program, k)]),
-  );
-  const buffers = [],
-    objects = [];
-  function upload(asset) {
-    function buffer(target, data) {
-      const b = gl.createBuffer();
-      buffers.push(b);
-      gl.bindBuffer(target, b);
-      gl.bufferData(target, data, gl.STATIC_DRAW);
-    }
-    for (const { name, position, normal, index } of asset.meshes) {
-      const vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-      [position, normal].forEach((value, i) => {
-        buffer(gl.ARRAY_BUFFER, value);
-        gl.enableVertexAttribArray(i);
-        gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 0, 0);
-      });
-      buffer(gl.ELEMENT_ARRAY_BUFFER, index);
-      const layer =
-        name === 'Outer_Body'
-          ? 1
-          : name.startsWith('Lung_')
-            ? 2
-            : /^(Bronchial|Bronchus|Trache|Oral)/.test(name)
-              ? 3
-              : 4;
-      objects.push({
-        name,
-        vao,
-        layer,
-        count: index.length,
-        type: index instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT,
-      });
-    }
+  const loader = new T.GLTFLoader();
+  const parse = (bytes) => new Promise((done, fail) => loader.parse(bytes.slice(0), '', done, fail));
+  const main = new T.Group();
+  scene.add(main);
+  const parts = new Map(); // Blender object name -> meshes
+  const details = {};
+  let mixer, actions = {}, skin, particles, flow = 0, lobeT = 0, tbT = 0, shownDetail = '', lastTheme = null;
+
+  // Blender object name for a mesh: a multi-material object becomes a Group (the glTF node)
+  // whose child meshes are primitives without their own node association.
+  function register(gltf, table) {
+    const assoc = gltf.parser.associations;
+    gltf.scene.traverse((o) => {
+      if (!o.isMesh) return;
+      const name = assoc.get(o)?.nodes === undefined && o.parent ? o.parent.name : o.name;
+      o.material = o.material.clone();
+      o.material.userData.opacity = o.material.opacity;
+      o.material.userData.transparent = o.material.transparent;
+      o.material.userData.emissive = o.material.emissive?.clone();
+      if (!table.has(name)) table.set(name, []);
+      table.get(name).push(o);
+    });
   }
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.CULL_FACE);
-  gl.enable(gl.BLEND);
-  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-  const palette = {
-    Lung_Left_Upper: [0.98, 0.51, 0.48],
-    Lung_Left_Lower: [0.95, 0.51, 0.51],
-    Lung_Right_Upper: [0.98, 0.51, 0.48],
-    Lung_Right_Middle: [1, 0.55, 0.52],
-    Lung_Right_Lower: [0.95, 0.51, 0.51],
-    Tracheal_Rings: [0.37, 0.77, 0.94],
-    Alveolar_Structure: [1, 0.62, 0.57],
-    Alveolar_Ducts: [0.9, 0.39, 0.4],
-    Granuloma_Core: [1, 0.62, 0.16],
-    Immune_Cells: [1, 0.82, 0.42],
-    Capillary_Network: [0.77, 0.21, 0.23],
-    Mycobacterium_tuberculosis: [1, 0.64, 0.26],
-  };
-  function draw(camera, state, breath) {
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.stencilMask(255);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
-    gl.uniform1f(loc.pathology, Number(state.mode === 'tb'));
-    gl.uniform3f(
-      loc.marker,
-      -0.57 * (1 + breath * 0.025),
-      0.39 * (1 + breath * 0.034) - breath * 0.039,
-      0.77 * (1 + breath * 0.03),
-    );
-    gl.uniformMatrix3fv(loc.rot, false, camera.rot);
-    gl.uniform3f(loc.zoom, camera.xScale, camera.k, camera.center);
-    gl.uniform1f(loc.night, Number(state.dark));
-    gl.uniform1f(loc.reveal, state.reveal / 100);
-    const detail = state.detail;
-    for (const layer of detail ? [4] : [2, 3, 1]) {
-      if (layer === 1 && state.reveal >= 100) continue;
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.uniform1i(loc.layer, layer);
-      if (layer === 2) {
-        gl.enable(gl.STENCIL_TEST);
-        gl.stencilFunc(gl.ALWAYS, 1, 255);
-        gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
-      } else {
-        gl.disable(gl.STENCIL_TEST);
-        gl.stencilMask(0);
-      }
-      gl.uniform1f(loc.breath, layer === 2 ? breath : 0);
-      for (const obj of objects) {
-        const name = obj.name;
-        if (obj.layer !== layer || (name === 'Oral_Airway' && state.mode !== 'flow')) continue;
-        if (detail === 'Tissue' && (name === 'Granuloma_Core' || name === 'Immune_Cells')) continue;
-        if (detail && (name === 'Mycobacterium_tuberculosis') !== (detail === 'bacillus')) continue;
-        if (layer === 3) {
-          if (name.startsWith('Bronchial_Tree')) {
-            gl.enable(gl.STENCIL_TEST);
-            gl.stencilFunc(gl.EQUAL, 1, 255);
-          } else gl.disable(gl.STENCIL_TEST);
-        }
-        const active = state.selected;
-        gl.uniform1f(
-          loc.focus,
-          Number(
-            (active === 'Trachea' && name.startsWith('Trache')) ||
-              (active === 'Bronchi' && name.startsWith('Bronch')) ||
-              (active === 'Lung_Right' && name.startsWith('Lung_')) ||
-              (active === 'Breath' && name === 'Oral_Airway'),
-          ),
+
+  function glass(material) {
+    material.transparent = true;
+    material.depthWrite = false;
+    material.side = T.FrontSide;
+    material.userData.uniform = { value: 0.5 };
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms.uShell = material.userData.uniform;
+      shader.fragmentShader = shader.fragmentShader
+        .replace('void main() {', 'uniform float uShell;\nvoid main() {')
+        .replace(
+          '#include <opaque_fragment>',
+          'float edge = pow(1.0 - abs(normalize(normal).z), 2.4);\n' +
+            'diffuseColor.a = clamp(uShell + edge * (0.16 + 0.6 * uShell), 0.05, 1.0);\n' +
+            '#include <opaque_fragment>',
         );
-        gl.uniform3fv(loc.tint, palette[name] || [0.77, 0.94, 1]);
-        gl.bindVertexArray(obj.vao);
-        // Only the nearest shell surface tints the internal structures.
-        if (layer === 1) {
-          gl.colorMask(false, false, false, false);
-          gl.drawElements(gl.TRIANGLES, obj.count, obj.type, 0);
-          gl.colorMask(true, true, true, true);
-          gl.depthFunc(gl.EQUAL);
+    };
+    material.customProgramCacheKey = () => 'aethera-glass';
+  }
+
+  function clipActions(root, clips, target) {
+    const m = new T.AnimationMixer(root);
+    for (const clip of clips) {
+      const action = m.clipAction(clip);
+      action.play();
+      action.paused = true;
+      target[clip.name] = action;
+    }
+    return m;
+  }
+
+  function buildParticles(routes) {
+    const tables = routes.map((r) => new T.CatmullRomCurve3(r.points.map((p) => new T.Vector3(...p))).getSpacedPoints(180));
+    const perPath = 24;
+    const count = tables.length * perPath;
+    const position = new Float32Array(count * 3);
+    const alpha = new Float32Array(count);
+    const offset = Float32Array.from({ length: count }, (_, i) => ((i % perPath) + 0.37 * Math.floor(i / perPath)) / perPath);
+    const geometry = new T.BufferGeometry();
+    geometry.setAttribute('position', new T.BufferAttribute(position, 3));
+    geometry.setAttribute('alpha', new T.BufferAttribute(alpha, 1));
+    const material = new T.ShaderMaterial({
+      transparent: true,
+      depthTest: false,
+      uniforms: { uColor: { value: new T.Color(0x38c8ff) }, uSize: { value: 6 } },
+      vertexShader:
+        'attribute float alpha; varying float vA; uniform float uSize;\n' +
+        'void main(){ vA = alpha; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); gl_PointSize = uSize; }',
+      fragmentShader:
+        'uniform vec3 uColor; varying float vA;\n' +
+        'void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard; gl_FragColor = vec4(uColor, vA * smoothstep(.5, .15, d)); }',
+    });
+    const points = new T.Points(geometry, material);
+    points.frustumCulled = false;
+    points.renderOrder = 30;
+    return { points, tables, perPath, position, alpha, offset, geometry, material };
+  }
+
+  function updateParticles(dt, phase) {
+    const p = particles;
+    // Tidal flow: air advances on inspiration and returns on expiration.
+    flow += Math.sin(phase * Math.PI * 2) * 0.31 * (dt / 1000);
+    for (let i = 0; i < p.alpha.length; i++) {
+      const table = p.tables[Math.floor(i / p.perPath)];
+      const u = (((p.offset[i] + flow) % 1) + 1) % 1;
+      const q = table[Math.min(table.length - 1, Math.floor(u * (table.length - 1)))];
+      p.position.set([q.x, q.y, q.z], i * 3);
+      p.alpha[i] = Math.sin(Math.PI * u) * 0.95;
+    }
+    p.geometry.attributes.position.needsUpdate = true;
+    p.geometry.attributes.alpha.needsUpdate = true;
+  }
+
+  function theme(dark) {
+    if (dark === lastTheme) return;
+    lastTheme = dark;
+    hemi.color.set(dark ? 0xa9d8ff : 0xe8f6ff);
+    hemi.groundColor.set(dark ? 0x1d2440 : 0x6a5060);
+    hemi.intensity = dark ? 1.0 : 1.25;
+    rim.intensity = dark ? 1.8 : 1.1;
+    for (const mesh of parts.get('Outer_Body') || []) mesh.material.color.set(dark ? 0x3d83c4 : 0x7fb4e6);
+    if (particles) {
+      particles.material.uniforms.uColor.value.set(dark ? 0x6fe3ff : 0x0a8fd6);
+      particles.material.blending = dark ? T.AdditiveBlending : T.NormalBlending;
+    }
+  }
+
+  async function add(bytes, routes) {
+    const gltf = await parse(bytes);
+    main.add(gltf.scene);
+    register(gltf, parts);
+    skin = parts.get('Outer_Body') || [];
+    for (const mesh of skin) {
+      glass(mesh.material);
+      mesh.renderOrder = 20;
+    }
+    mixer = clipActions(gltf.scene, gltf.animations, actions);
+    const anchors = {};
+    gltf.scene.updateMatrixWorld(true);
+    gltf.scene.traverse((o) => {
+      if (o.name.startsWith('Anchor_')) anchors[o.name.slice(7)] = o.getWorldPosition(new T.Vector3()).toArray();
+    });
+    particles = buildParticles(routes);
+    scene.add(particles.points);
+    return { anchors, clips: Object.keys(actions) };
+  }
+
+  async function addDetail(name, bytes) {
+    if (details[name]) return details[name];
+    const gltf = await parse(bytes);
+    const group = new T.Group();
+    group.add(gltf.scene);
+    const box = new T.Box3().setFromObject(gltf.scene);
+    gltf.scene.position.sub(box.getCenter(new T.Vector3()));
+    group.visible = false;
+    scene.add(group);
+    const table = new Map();
+    register(gltf, table);
+    const acts = {};
+    const detail = { group, table, actions: acts, mixer: clipActions(gltf.scene, gltf.animations, acts), t: 0 };
+    details[name] = detail;
+    return detail;
+  }
+
+  function setTime(action, time) {
+    if (!action) return;
+    action.time = Math.max(0, Math.min(action.getClip().duration - 1e-4, time));
+  }
+
+  function style(mode, state) {
+    const reveal = state.reveal / 100;
+    for (const [name, meshes] of parts) {
+      const show = visibleIn(name, mode) && !(name === 'Outer_Body' && reveal >= 1);
+      const focus = FOCUS[state.selected]?.test(name) && !state.detail;
+      for (const mesh of meshes) {
+        mesh.visible = show;
+        const m = mesh.material;
+        if (name === 'Outer_Body') {
+          m.userData.uniform.value = Math.max(0.03, 1 - reveal * 0.97) * 0.85;
+          continue;
         }
-        gl.drawElements(gl.TRIANGLES, obj.count, obj.type, 0);
-        gl.depthFunc(gl.LESS);
+        let opacity = m.userData.opacity;
+        if (SKELETON.test(name)) opacity = 0.5;
+        if (mode === 'flow' && name.startsWith('Lung_')) opacity = 0.26;
+        if (mode === 'flow' && /^(Heart|Great_Vessels|Diaphragm)/.test(name)) opacity = 0.35;
+        // Anatomy: lungs become glass-like so the real segmental bronchial tree stays readable.
+        if (mode === 'anatomy' && !state.detail && /^Lung_(Left|Right)_(Upper|Middle|Lower)$/.test(name))
+          opacity = /^(Trachea|Bronchi)$/.test(state.selected) ? 0.24 : 0.62;
+        if (mode === 'anatomy' && /^(Heart|Great_Vessels)/.test(name)) opacity = 0.22;
+        const transparent = opacity < 0.999 || m.userData.transparent;
+        if (m.transparent !== transparent) {
+          m.transparent = transparent;
+          m.needsUpdate = true;
+        }
+        m.opacity = opacity;
+        m.depthWrite = !transparent;
+        if (m.emissive) {
+          if (focus) m.emissive.setRGB(0.03, 0.13, 0.18);
+          else m.emissive.copy(m.userData.emissive);
+        }
       }
     }
   }
+
+  // view: projection(); phase: breathing cycle 0..1; dt: ms since previous frame.
+  function draw(view, state, phase, dt, instant) {
+    if (gl.domElement.width !== canvas.width || gl.domElement.height !== canvas.height)
+      gl.setSize(canvas.width, canvas.height, false);
+    const { height, aspect, center, up, back } = view;
+    camera.left = (-height * aspect) / 2;
+    camera.right = (height * aspect) / 2;
+    camera.top = height / 2;
+    camera.bottom = -height / 2;
+    const target = new T.Vector3(...up).multiplyScalar(center);
+    camera.position.copy(target).addScaledVector(new T.Vector3(...back), 30);
+    camera.up.set(...up);
+    camera.lookAt(target);
+    camera.updateProjectionMatrix();
+    theme(state.dark);
+    const mode = state.mode;
+    const detailName = state.detail ? (state.detail === 'bacillus' ? 'bacillus' : state.detail) : '';
+    if (detailName !== shownDetail) {
+      for (const [name, d] of Object.entries(details)) d.group.visible = name === detailName;
+      if (details[detailName]) details[detailName].t = 0;
+      shownDetail = detailName;
+    }
+    main.visible = !detailName;
+    particles.points.visible = !detailName && mode === 'flow' && state.reveal >= 12;
+    let busy = false;
+    const step = dt / 1000;
+    if (!detailName) {
+      style(mode, state);
+      const breathing = actions.Breathing_Cycle;
+      if (breathing) setTime(breathing, mode === 'tb' ? 0 : phase * breathing.getClip().duration);
+      const tb = actions.TB_Progression;
+      if (tb) {
+        const end = tb.getClip().duration;
+        tbT = mode === 'tb' ? (instant ? end : Math.min(end, tbT + step)) : 0;
+        setTime(tb, tbT);
+        busy ||= mode === 'tb' && tbT < end;
+      }
+      const lobes = actions.Lobes_Separate;
+      if (lobes) {
+        const goal = state.selected === 'Lung_Right' && mode === 'anatomy' ? lobes.getClip().duration : 0;
+        lobeT = instant ? goal : lobeT + (goal - lobeT) * Math.min(1, step * 4);
+        if (Math.abs(goal - lobeT) < 1e-3) lobeT = goal;
+        setTime(lobes, lobeT);
+        busy ||= lobeT !== goal;
+      }
+      mixer.update(0);
+      if (particles.points.visible) updateParticles(instant ? 0 : dt, phase);
+    } else {
+      const d = details[detailName];
+      if (d) {
+        const once = { Pathology: 'Granuloma_Formation', bacillus: 'Envelope_Explode' }[detailName];
+        if (once && d.actions[once]) {
+          const end = d.actions[once].getClip().duration;
+          d.t = instant ? end : Math.min(end, d.t + step);
+          setTime(d.actions[once], d.t);
+          busy ||= d.t < end;
+        }
+        const loop = d.actions.Alveoli_Breathing || d.actions.Bacillus_Drift;
+        if (loop) setTime(loop, phase * loop.getClip().duration);
+        d.mixer.update(0);
+      }
+    }
+    gl.render(scene, camera);
+    return busy;
+  }
+
   return {
-    upload,
+    add,
+    addDetail,
     draw,
     dispose() {
-      for (const { vao } of objects) gl.deleteVertexArray(vao);
-      for (const b of buffers) gl.deleteBuffer(b);
-      gl.deleteProgram(program);
+      scene.traverse((o) => {
+        o.geometry?.dispose();
+        if (o.material) for (const m of [].concat(o.material)) {
+          for (const v of Object.values(m)) if (v && v.isTexture) v.dispose();
+          m.dispose();
+        }
+      });
+      gl.dispose();
     },
   };
 }

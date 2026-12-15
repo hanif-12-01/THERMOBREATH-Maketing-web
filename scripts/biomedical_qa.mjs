@@ -3,7 +3,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 const [modulePath, executablePath, origin = 'http://127.0.0.1:4173/'] = process.argv.slice(2);
 const { chromium } = await import(pathToFileURL(modulePath).href);
-const out = 'docs/qa/bio001';
+const out = process.env.BIO_QA_OUT || 'docs/qa/bio002';
 const browser = await chromium.launch({
   executablePath,
   args: [
@@ -45,14 +45,14 @@ async function ready(page, selector = hero) {
 }
 async function fallback() {
   const alternative = await make();
-  await alternative.route('**/tissue.glb', (r) => r.abort());
+  await alternative.route('**/granuloma.glb', (r) => r.abort());
   await alternative.goto(origin + '#tb-2');
   await ready(alternative, story);
   await alternative.locator(story + ' [data-pin=Pathology]').click();
   await alternative.locator(story + '[data-static-detail] img').waitFor();
   check(
     await alternative.locator(story + ' [data-do=back]').isVisible(),
-    'Missing tissue uses a static cutaway and retains back control',
+    'Missing granuloma GLB uses a static cutaway and retains back control',
   );
   await alternative.locator(story + ' [data-do=back]').click();
   await alternative.close();
@@ -127,7 +127,7 @@ async function responsive() {
       await page.locator('.bio-stage [data-do=back]').tap();
       const c = await page.locator('.bio-stage canvas').boundingBox();
       const x = c.x + c.width * 0.55,
-        y = c.y + c.height * 0.72;
+        y = c.y + c.height * 0.3; // clear of the Tissue hotspot near the lung base
       const session = await page.context().newCDPSession(page);
       const left = () => page.locator('.bio-stage [data-pin=Tissue]').evaluate((e) => e.style.left);
       const prev = await left();
@@ -160,7 +160,7 @@ async function integration() {
   await ready(page);
   check(await heroQ('[data-do=play]').isVisible(), 'Reduced motion starts paused');
   check(
-    !requests.some((s) => s.includes('tissue.glb') || s.includes('exploded.glb')),
+    !requests.some((s) => /(alveoli|granuloma|mycobacterium|exploded)\.glb/.test(s)),
     'No detail or device on entry',
   );
   await snap(page, 'hero-light');
@@ -184,10 +184,7 @@ async function integration() {
   check((await heroQ('figcaption').innerText()).includes('Dua bronkus'), 'Bronchus focus');
   await heroQ('[data-mode=flow]').click();
   await snap(page, 'airflow');
-  check(
-    (await heroQ('.bio-stream').isVisible()) && (await heroQ('.air-dot').first().getAttribute('d')),
-    'Flow path visible',
-  );
+  check(await heroQ('.bio-direction').isVisible(), 'Flow mode shows airflow direction');
   await heroQ('[data-do=reset]').click();
   check((await page.locator(hero).getAttribute('data-mode')) === 'human', 'Camera reset');
   for (const i of [1, 2, 3, 2, 1]) {
@@ -231,12 +228,18 @@ async function integration() {
   await storyQ('[data-do=back]').waitFor();
   await snap(page, 'granuloma');
   await storyQ('[data-do=bacillus]').click();
+  await page.locator(story + '[data-detail=bacillus]').waitFor();
+  await sleep(600);
   await snap(page, 'bacillus');
   await storyQ('[data-do=back]').click();
   await storyQ('[data-pin=Tissue]').click();
   await storyQ('[data-do=back]').waitFor();
   await snap(page, 'tissue');
-  check(requests.filter((s) => s.endsWith('tissue.glb')).length === 1, 'Microscopic asset fetched once');
+  check(requests.filter((s) => s.endsWith('alveoli.glb')).length === 1, 'Alveolar asset fetched once');
+  check(
+    ['granuloma.glb', 'mycobacterium.glb'].every((n) => requests.filter((s) => s.endsWith(n)).length === 1),
+    'Granuloma and bacillus assets fetched once each',
+  );
   await storyQ('[data-do=back]').click();
   await click('[data-tab="2"]');
   await scroll(page, '.bio-bridge');
@@ -303,18 +306,14 @@ async function demo() {
   check((await marker()) !== p1, 'Breathing moves lung anchor');
   await click('[data-explore]');
   await click(hero + ' [data-mode=flow]');
-  const offset = () =>
-    page
-      .locator(hero + ' .air-dot')
-      .first()
-      .evaluate((e) => e.style.strokeDashoffset);
+  const offset = () => page.locator(hero + ' canvas').screenshot();
   const a = await offset();
   await sleep(1250);
-  check((await offset()) !== a, 'Airflow synchronized with breathing');
+  check(!(await offset()).equals(a), 'Airflow particles and breathing animate');
   await click(hero + ' [data-do=pause]');
   const b = await offset();
   await sleep(470);
-  check((await offset()) === b, 'Pause freezes airflow');
+  check((await offset()).equals(b), 'Pause freezes airflow');
   await click(hero + ' [data-do=play]');
   await scroll(page, '#tb-1');
   await ready(page, story);

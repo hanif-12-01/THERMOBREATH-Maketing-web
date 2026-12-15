@@ -40,7 +40,6 @@ export function model(id, icon) {
       <div class="bio-orbit" aria-hidden="true"></div>
       <img class="bio-poster" src="./biomedical/${story ? 'outer' : 'human'}.webp" alt="Ilustrasi tubuh bagian atas dengan paru kanan, paru kiri dan percabangan saluran napas." width="960" height="1060" ${story ? 'loading="lazy"' : 'fetchpriority="high"'}>
       <canvas class="bio-canvas" aria-label="Model pernapasan 3D. Seret atau gunakan tombol panah untuk memutar, tombol tambah dan kurang untuk memperbesar atau memperkecil."></canvas>
-      <svg class="bio-stream" aria-hidden="true" hidden viewBox="0 0 100 100" preserveAspectRatio="none">${[0, 1].map(() => '<path class="air-base"/><path class="air-dot" pathLength="100"/>').join('')}</svg>
       <div class="bio-pins">${Object.entries(annotations)
         .map(
           ([key, [name]]) =>

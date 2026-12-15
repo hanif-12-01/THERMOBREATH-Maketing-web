@@ -1,12 +1,188 @@
-BodyParts3D, © Database Center for Life Science (DBCLS).
-BodyParts3D / Anatomography 4.3. CC BY-SA 2.1 Japan.
-https://creativecommons.org/licenses/by-sa/2.1/jp/
-https://github.com/olivercase/body_parts_3d_api/tree/fd527e6f4daf732fd814314d9257df5877b844bc
-Mesh archive by O. Case, https://doi.org/10.5281/zenodo.22727172
+Aethera Biomedical Experience v2 - 3D asset credits
 
-Aethera adapted FJ2810, FJ6595 through FJ6612. The torso was cropped and simplified.
-Lung segments were regrouped into lobes, remeshed, smoothed and animated.
-Airway paths were drawn using FJ6533, FJ6583 and FJ6588 as positional references.
-The resulting anatomical models and derived illustrations are distributed under the
-same CC BY-SA 2.1 Japan terms. No endorsement implied. Microscopic structures,
-proportions and motion are illustrative. No clinical validation.
+Anatomical meshes: BodyParts3D 4.3, (c) The Database Center for Life Science (DBCLS),
+licensed under Creative Commons Attribution-Share Alike 2.1 Japan (CC BY-SA 2.1 JP).
+https://lifesciencedb.jp/bp3d/  -  https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en
+Mesh files obtained from github.com/olivercase/body_parts_3d_api (commit fd527e6), sha256-verified.
+Modifications by Aethera in Blender 5.3: coordinate transform, merging, voxel remeshing, smoothing,
+decimation, boolean cutaways, cavity carving, shape keys (breathing), materials and baked textures.
+The adapted anatomical models (respiratory.glb and its .blend source) are shared under CC BY-SA 2.1 JP.
+
+Blender-modelled illustrative structures (no external source): upper airway lumen, TB cavity, caseous debris,
+nodules, hilar lymph nodes, alveolar structure, TB granuloma, Mycobacterium tuberculosis.
+
+Status: PENDING_BIOMEDICAL_REVIEW. Not clinically validated; for health communication only.
+
+BodyParts3D concepts used (FJ id - English name):
+  FJ2428 - Wall of ventricle
+  FJ2438 - Wall of left atrium
+  FJ2439 - Wall of right atrium
+  FJ2770 - Epiglottis
+  FJ2775 - Left arytenoid cartilage
+  FJ2792 - Right arytenoid cartilage
+  FJ2808 - Thyroid cartilage
+  FJ2810 - Skin
+  FJ2966 - Pulmonary trunk
+  FJ3131 - Diaphragm
+  FJ3154 - Tenth thoracic vertebra
+  FJ3155 - Eleventh thoracic vertebra
+  FJ3156 - Twelfth thoracic vertebra
+  FJ3158 - First thoracic vertebra
+  FJ3160 - Second thoracic vertebra
+  FJ3163 - Third thoracic vertebra
+  FJ3166 - Fourth thoracic vertebra
+  FJ3169 - Fifth thoracic vertebra
+  FJ3171 - Sixth thoracic vertebra
+  FJ3173 - Seventh thoracic vertebra
+  FJ3174 - Eighth thoracic vertebra
+  FJ3175 - Ninth thoracic vertebra
+  FJ3178 - Body of sternum
+  FJ3225 - Left tenth rib
+  FJ3226 - Left eleventh rib
+  FJ3227 - Left twelfth rib
+  FJ3228 - Left first rib
+  FJ3229 - Left second rib
+  FJ3230 - Left third rib
+  FJ3231 - Left fourth rib
+  FJ3232 - Left fifth rib
+  FJ3233 - Left sixth rib
+  FJ3234 - Left seventh rib
+  FJ3235 - Left eighth rib
+  FJ3236 - Left ninth rib
+  FJ3330 - Right tenth rib
+  FJ3331 - Right eleventh rib
+  FJ3332 - Right twelfth rib
+  FJ3334 - Right first rib
+  FJ3336 - Right second rib
+  FJ3338 - Right third rib
+  FJ3340 - Right fourth rib
+  FJ3342 - Right fifth rib
+  FJ3344 - Right sixth rib
+  FJ3346 - Right seventh rib
+  FJ3347 - Right eighth rib
+  FJ3348 - Right ninth rib
+  FJ3362 - Right clavicle
+  FJ3411 - Arch of aorta
+  FJ3413 - Ascending aorta
+  FJ3427 - Descending aorta
+  FJ6347 - Left clavicle
+  FJ6487 - Cricoid cartilage
+  FJ6488 - Inferior lingular bronchial tree
+  FJ6489 - Inferior lingular bronchial tree
+  FJ6490 - Left anterior basal segmental bronchial tree
+  FJ6491 - Left anterior basal segmental bronchial tree
+  FJ6492 - Left anterior basal segmental bronchial tree
+  FJ6493 - Left anterior basal segmental bronchial tree
+  FJ6494 - Left anterior basal segmental bronchial tree
+  FJ6495 - Left anterior segmental bronchial tree
+  FJ6496 - Left anterior segmental bronchial tree
+  FJ6497 - Left anterior segmental bronchial tree
+  FJ6498 - Left anterior segmental bronchial tree
+  FJ6499 - Left anterior segmental bronchial tree
+  FJ6500 - Left anterior segmental bronchial tree
+  FJ6501 - Left anterior segmental bronchial tree
+  FJ6502 - Left anterior segmental bronchial tree
+  FJ6503 - Apicoposterior segmental bronchial tree
+  FJ6504 - Apicoposterior segmental bronchial tree
+  FJ6505 - Apicoposterior segmental bronchial tree
+  FJ6506 - Apicoposterior segmental bronchial tree
+  FJ6507 - Apicoposterior segmental bronchial tree
+  FJ6508 - Apicoposterior segmental bronchial tree
+  FJ6509 - Left lateral basal segmental bronchial tree
+  FJ6510 - Left lateral basal segmental bronchial tree
+  FJ6511 - Left lateral basal segmental bronchial tree
+  FJ6512 - Left lateral basal segmental bronchial tree
+  FJ6513 - Left posterior basal segmental bronchial tree
+  FJ6514 - Left posterior basal segmental bronchial tree
+  FJ6515 - Left posterior basal segmental bronchial tree
+  FJ6516 - Left posterior basal segmental bronchial tree
+  FJ6517 - Left posterior basal segmental bronchial tree
+  FJ6518 - Left posterior basal segmental bronchial tree
+  FJ6519 - Apicoposterior segmental bronchial tree
+  FJ6520 - Apicoposterior segmental bronchial tree
+  FJ6521 - Apicoposterior segmental bronchial tree
+  FJ6522 - Left superior segmental bronchial tree
+  FJ6523 - Left superior segmental bronchial tree
+  FJ6524 - Left superior segmental bronchial tree
+  FJ6525 - Left superior segmental bronchial tree
+  FJ6526 - Left superior segmental bronchial tree
+  FJ6527 - Left superior segmental bronchial tree
+  FJ6528 - Left superior segmental bronchial tree
+  FJ6529 - Lateral segmental bronchial tree
+  FJ6530 - Lateral segmental bronchial tree
+  FJ6531 - Lateral segmental bronchial tree
+  FJ6532 - Lateral segmental bronchial tree
+  FJ6533 - Left main bronchus
+  FJ6534 - Medial segmental bronchial tree
+  FJ6535 - Medial segmental bronchial tree
+  FJ6536 - Medial segmental bronchial tree
+  FJ6537 - Medial segmental bronchial tree
+  FJ6538 - Right anterior basal segmental bronchial tree
+  FJ6539 - Right anterior basal segmental bronchial tree
+  FJ6540 - Right anterior basal segmental bronchial tree
+  FJ6541 - Right anterior segmental bronchial tree
+  FJ6542 - Right anterior segmental bronchial tree
+  FJ6543 - Right anterior segmental bronchial tree
+  FJ6544 - Right anterior segmental bronchial tree
+  FJ6545 - Right anterior segmental bronchial tree
+  FJ6546 - Right anterior segmental bronchial tree
+  FJ6547 - Right anterior segmental bronchial tree
+  FJ6548 - Right apical segmental bronchial tree
+  FJ6549 - Right apical segmental bronchial tree
+  FJ6550 - Right apical segmental bronchial tree
+  FJ6551 - Right apical segmental bronchial tree
+  FJ6552 - Right apical segmental bronchial tree
+  FJ6553 - Right apical segmental bronchial tree
+  FJ6554 - Right apical segmental bronchial tree
+  FJ6555 - Right apical segmental bronchial tree
+  FJ6556 - Right lateral basal segmental bronchial tree
+  FJ6557 - Right lateral basal segmental bronchial tree
+  FJ6558 - Right lateral basal segmental bronchial tree
+  FJ6559 - Right lateral basal segmental bronchial tree
+  FJ6560 - Mediobasal part of right posterior basal segmental bronchial tree
+  FJ6561 - Mediobasal part of right posterior basal segmental bronchial tree
+  FJ6562 - Laterobasal part of right posterior basal segmental bronchial tree
+  FJ6563 - Laterobasal part of right posterior basal segmental bronchial tree
+  FJ6564 - Laterobasal part of right posterior basal segmental bronchial tree
+  FJ6565 - Laterobasal part of right posterior basal segmental bronchial tree
+  FJ6566 - Laterobasal part of right posterior basal segmental bronchial tree
+  FJ6567 - Laterobasal part of right posterior basal segmental bronchial tree
+  FJ6568 - Right posterior segmental bronchial tree
+  FJ6569 - Right posterior segmental bronchial tree
+  FJ6570 - Right posterior segmental bronchial tree
+  FJ6571 - Right posterior segmental bronchial tree
+  FJ6572 - Right posterior segmental bronchial tree
+  FJ6573 - Right posterior segmental bronchial tree
+  FJ6574 - Right superior segmental bronchial tree
+  FJ6575 - Right superior segmental bronchial tree
+  FJ6576 - Right superior segmental bronchial tree
+  FJ6577 - Right superior segmental bronchial tree
+  FJ6578 - Right superior segmental bronchial tree
+  FJ6579 - Right superior segmental bronchial tree
+  FJ6580 - Right superior segmental bronchial tree
+  FJ6581 - Right superior segmental bronchial tree
+  FJ6582 - Right superior segmental bronchial tree
+  FJ6583 - Right main bronchus
+  FJ6584 - Superior lingular bronchial tree
+  FJ6585 - Superior lingular bronchial tree
+  FJ6586 - Superior lingular bronchial tree
+  FJ6587 - Superior lingular bronchial tree
+  FJ6588 - Trachea
+  FJ6595 - Parenchyma of apicoposterior bronchopulmonary segment
+  FJ6596 - Parenchyma of left posterior basal bronchopulmonary segment
+  FJ6597 - Parenchyma of apicoposterior bronchopulmonary segment
+  FJ6598 - Parenchyma of left anterior bronchopulmonary segment
+  FJ6599 - Parenchyma of superior lingular bronchopulmonary segment
+  FJ6600 - Parenchyma of inferior lingular bronchopulmonary segment
+  FJ6601 - Parenchyma of left superior bronchopulmonary segment
+  FJ6602 - Parenchyma of left anterior basal bronchopulmonary segment
+  FJ6603 - Parenchyma of left lateral basal bronchopulmonary segment
+  FJ6604 - Parenchyma of right apical bronchopulmonary segment
+  FJ6605 - Parenchyma of right posterior basal bronchopulmonary segment
+  FJ6606 - Parenchyma of right posterior bronchopulmonary segment
+  FJ6607 - Parenchyma of right anterior bronchopulmonary segment
+  FJ6608 - Parenchyma of lateral bronchopulmonary segment
+  FJ6609 - Parenchyma of medial bronchopulmonary segment
+  FJ6610 - Parenchyma of right superior bronchopulmonary segment
+  FJ6611 - Parenchyma of right anterior basal bronchopulmonary segment
+  FJ6612 - Parenchyma of right lateral basal bronchopulmonary segment

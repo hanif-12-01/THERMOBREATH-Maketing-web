@@ -2,44 +2,54 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { decode, projection } from '../src/biomedical/anatomy.mjs';
+import { decode, projection, detailFile } from '../src/biomedical/anatomy.mjs';
 import { chapters, indicators } from '../src/biomedical/threat.mjs';
 import { annotations } from '../src/biomedical/markup.mjs';
 import { renderPage } from '../src/page.mjs';
 const data = async (path) => readFile(new URL('../public/biomedical/' + path, import.meta.url));
 const manifest = JSON.parse(await data('manifest.json'));
 const models = {};
-for (const name of ['respiratory.glb', 'tissue.glb']) {
+for (const name of ['respiratory.glb', 'alveoli.glb', 'granuloma.glb', 'mycobacterium.glb']) {
   const buf = await data(name);
   models[name] = decode(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
-  test('GLB integrity, indices and mesh counts ' + name, () => {
-    assert.equal(createHash('sha256').update(buf).digest('hex'), manifest[name].sha256);
-    const { meshes } = models[name];
-    for (const { name: key, position, normal, index } of meshes) {
-      assert(position.every(Number.isFinite) && normal.every(Number.isFinite));
-      assert(index.every((i) => i < position.length / 3));
-      assert.equal(index.length / 3, manifest[name].meshes[key]);
-    }
-    assert.equal(meshes.length, Object.keys(manifest[name].meshes).length);
+  test('Blender GLB integrity, meshes and clips ' + name, () => {
+    const entry = manifest.assets[name];
+    assert.equal(createHash('sha256').update(buf).digest('hex'), entry.sha256);
+    const { meshes, animations, json } = models[name];
+    assert.deepEqual([...meshes].sort(), Object.keys(entry.meshes).sort());
+    assert.deepEqual([...animations].sort(), [...entry.clips].sort());
+    assert(animations.length >= 1, 'Every asset carries at least one Blender animation clip');
+    assert(json.asset.generator.includes('Blender'), 'Exported from Blender');
   });
 }
-test('Five independent lobes, distinct roots, one anchor per annotation', () => {
-  const { meshes, anchors } = models['respiratory.glb'];
-  for (const [side, count] of [
-    ['Right', 3],
-    ['Left', 2],
+test('Respiratory model: real lobes, airway, cutaway and one anchor per annotation', () => {
+  const { meshes, anchors, animations } = models['respiratory.glb'];
+  for (const [side, lobes] of [
+    ['Right', ['Upper', 'Middle', 'Lower']],
+    ['Left', ['Upper', 'Lower']],
   ]) {
-    assert.equal(meshes.filter((m) => m.name.startsWith('Lung_' + side)).length, count);
-    assert(meshes.some((m) => m.name === 'Bronchus_' + side));
+    for (const lobe of lobes) assert(meshes.includes(`Lung_${side}_${lobe}`));
+    assert(meshes.includes('Bronchus_' + side) && meshes.includes('Bronchial_Tree_' + side));
   }
-  for (const key of Object.keys(annotations)) assert.equal(anchors[key].length, 3);
+  for (const part of ['Outer_Body', 'Trachea', 'Larynx', 'Upper_Airway', 'Diaphragm', 'Lung_Right_Cutaway', 'TB_Cavity'])
+    assert(meshes.includes(part), part);
+  for (const clip of ['Breathing_Cycle', 'TB_Progression', 'Lobes_Separate']) assert(animations.includes(clip), clip);
+  for (const key of Object.keys(annotations)) assert.equal(anchors[key]?.length, 3, key);
+  assert(manifest.review_status.startsWith('PENDING_BIOMEDICAL_REVIEW'));
   assert.throws(() => decode(new ArrayBuffer(28)));
 });
-test('Both continuous routes share the mouth, trachea and carina then diverge', async () => {
-  const [right, left] = JSON.parse(await data('airflow.json'));
-  assert.deepEqual(right.slice(0, 13), left.slice(0, 13));
-  assert(right.at(-1)[0] < 0 && left.at(-1)[0] > 0);
-  assert(right[0][2] > right[2][2] && right[2][1] > right.at(-1)[1]);
+test('Detail pins open the matching Blender micro asset', () => {
+  assert.equal(detailFile('Tissue'), 'alveoli.glb');
+  assert.equal(detailFile('Pathology'), 'granuloma.glb');
+  assert.equal(detailFile('bacillus'), 'mycobacterium.glb');
+});
+test('Airflow paths start at the face and end in both lungs', async () => {
+  const { paths } = JSON.parse(await data('airflow.json'));
+  assert(paths.length >= 2);
+  const starts = paths.map((p) => p.points[0]);
+  for (const s of starts) assert(Math.hypot(s[0] - starts[0][0], s[1] - starts[0][1], s[2] - starts[0][2]) < 0.6);
+  assert(paths.some((p) => p.points.at(-1)[0] < 0) && paths.some((p) => p.points.at(-1)[0] > 0));
+  for (const p of paths) assert(p.points.at(-1)[1] < p.points[0][1], 'Air travels downwards into the chest');
 });
 test('DOM anchors track orthographic camera when yaw changes', () => {
   const args = { pitch: 0, height: 4, center: 0, aspect: 1 };

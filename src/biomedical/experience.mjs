@@ -1,18 +1,23 @@
 import { annotations } from './markup.mjs';
-import { projection, createRenderer, load } from './anatomy.mjs';
+import { projection, createRenderer, load, detailFile } from './anatomy.mjs';
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const defaults = {
   human: [-0.55, 0.035, 6.57, 0.86, 68],
-  anatomy: [-0.16, 0.045, 3.6, 0.09, 100],
-  tb: [0.12, 0.025, 3.55, 0.08, 100],
+  anatomy: [-0.16, 0.045, 4.3, 0.08, 100],
+  tb: [0.12, 0.025, 4.0, 0.12, 100],
   flow: [-0.96, 0.04, 6.52, 0.86, 76],
 };
 const focusViews = {
   Trachea: [-0.24, 0, 2.75, 0.78],
   Bronchi: [0, 0, 2.55, 0.21],
-  Lung_Right: [-0.09, 0.04, 3.18, -0.09],
+  Lung_Right: [-0.09, 0.04, 3.9, -0.05],
   Breath: [-1.17, 0, 4.65, 1.48],
+};
+const detailViews = {
+  Tissue: [-0.42, 0.2, 3.3, 0],
+  Pathology: [-0.2, 0.12, 2.4, 0],
+  bacillus: [-0.2, 0.62, 4.6, 0],
 };
 const modes = {
   human: ['Lung_Right'],
@@ -32,11 +37,9 @@ export function activateAnatomy(root, motion) {
   const canvas = $('canvas'),
     poster = $('img'),
     ui = $('.bio-ui'),
-    slider = $('input'),
-    stream = $('.bio-stream');
+    slider = $('input');
   const pins = all('[data-pin]'),
-    direction = $('.bio-direction'),
-    lines = all('.bio-stream path');
+    direction = $('.bio-direction');
   const note = $('.bio-note'),
     isHero = root.dataset.anatomy === 'hero';
   const explore = isHero && document.querySelector('[data-explore]');
@@ -59,7 +62,6 @@ export function activateAnatomy(root, motion) {
   let renderer,
     asset,
     routes,
-    tissue,
     live = false,
     loaded = false,
     frame = 0,
@@ -106,7 +108,6 @@ export function activateAnatomy(root, motion) {
       pin.setAttribute('aria-pressed', String(selected === pin.dataset.pin));
     }
     direction.hidden = mode !== 'flow' || !loaded || reveal < 12;
-    stream.toggleAttribute('hidden', direction.hidden);
     note.textContent =
       !loaded && mode === 'tb'
         ? 'Lihat panduan anatomi di bawah untuk mempelajari jaringan paru.'
@@ -175,7 +176,7 @@ export function activateAnatomy(root, motion) {
     const camera = projection({ yaw, pitch, height: height * Math.max(1, 0.87 / aspect), center, aspect });
     reveal += (state.reveal - reveal) * a;
     if (Math.abs(state.reveal - reveal) < 0.25) reveal = state.reveal;
-    renderer.draw(camera, { ...state, reveal }, breath);
+    const busy = renderer.draw(camera, { ...state, reveal }, phase, state.paused ? 0 : dt, motion.matches);
     for (const pin of pins)
       if (!pin.hidden) {
         const key = pin.dataset.pin;
@@ -197,12 +198,6 @@ export function activateAnatomy(root, motion) {
     if (state.mode === 'flow') {
       const label = phase < 0.5 ? 'Inspirasi' : 'Ekspirasi';
       if (direction.textContent !== label) direction.textContent = label;
-      routes.forEach((path, i) => {
-        const d = 'M' + path.map((p) => camera.project(p).join(',')).join(' L');
-        lines[2 * i].setAttribute('d', d);
-        lines[2 * i + 1].setAttribute('d', d);
-        lines[2 * i + 1].style.strokeDashoffset = String(-breath * 100);
-      });
     }
     const moving =
       reveal !== state.reveal ||
@@ -211,7 +206,7 @@ export function activateAnatomy(root, motion) {
         Math.abs(center - goal[3]) +
         Math.abs(pitch - goal[1]) >
         0.001;
-    if ((!state.paused && !state.detail) || moving) schedule();
+    if (!state.paused || moving || busy) schedule();
   }
   async function select(key) {
     state.auto = false;
@@ -229,16 +224,13 @@ export function activateAnatomy(root, motion) {
       note.textContent = 'Menyiapkan ilustrasi jaringan…';
       try {
         const [model] = await Promise.all([
-          load('tissue.glb'),
+          load(detailFile(key)),
           motion.matches ? null : new Promise((done) => setTimeout(done, 380)),
         ]);
+        await renderer.addDetail(key, model);
         if (current !== requestId || disposed || !loaded) return;
-        if (!tissue) {
-          renderer.upload(model);
-          tissue = model;
-        }
         state.detail = key;
-        goal = key === 'Tissue' ? [-0.32, 0.13, 3.18, 0] : [-0.14, 0.06, 3.34, 0];
+        goal = [...detailViews[key]];
         state.selected = key;
         update();
         $('[data-do=back]').focus({ preventScroll: true });
@@ -276,10 +268,18 @@ export function activateAnatomy(root, motion) {
     }
     if (pin) select(pin);
     if (action === 'bacillus') {
-      state.detail = 'bacillus';
-      goal = [0, 0, 2.85, 0];
-      update();
-      $('[data-do=back]').focus({ preventScroll: true });
+      const current = ++requestId;
+      note.textContent = 'Menyiapkan ilustrasi bakteri…';
+      load(detailFile('bacillus'))
+        .then((bytes) => renderer.addDetail('bacillus', bytes))
+        .then(() => {
+          if (current !== requestId || disposed || !loaded) return;
+          state.detail = 'bacillus';
+          goal = [...detailViews.bacillus];
+          update();
+          $('[data-do=back]').focus({ preventScroll: true });
+        })
+        .catch(() => current === requestId && update());
     }
     if (action === 'pause' || action === 'play') {
       state.paused = action === 'pause';
@@ -369,12 +369,17 @@ export function activateAnatomy(root, motion) {
   on(canvas, 'webglcontextlost', fallback);
   async function start() {
     try {
-      renderer = createRenderer(canvas);
-      [asset, routes] = await Promise.all([load('respiratory.glb'), load('airflow.json')]);
-      if (disposed || !renderer) return;
-      if (pins.some((pin) => !asset.anchors[pin.dataset.pin]) || routes.length !== 2)
-        throw Error('Incomplete model');
-      renderer.upload(asset);
+      const [made, bytes, airflow] = await Promise.all([
+        createRenderer(canvas),
+        load('respiratory.glb'),
+        load('airflow.json'),
+      ]);
+      renderer = made;
+      if (disposed) return renderer.dispose();
+      routes = airflow.paths;
+      if (!routes?.length) throw Error('Missing airflow');
+      asset = await renderer.add(bytes, routes);
+      if (pins.some((pin) => !asset.anchors[pin.dataset.pin])) throw Error('Incomplete model');
       loaded = true;
       canvas.tabIndex = 0;
       ui.hidden = false;
