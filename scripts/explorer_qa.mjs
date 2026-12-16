@@ -90,7 +90,7 @@ try {
   await desktop.mouse.move(dragX + 86, dragY, { steps: 8 });
   await desktop.mouse.up();
   await desktop.waitForFunction((theta) => Math.abs(document.querySelector('model-viewer').getCameraOrbit().theta - theta) > .1, beforeRotate.theta);
-  for (const [label, theta] of [['Samping', -75], ['Belakang', 160], ['Depan', -22]]) {
+  for (const [label, theta] of [['Samping', 68], ['Belakang', 137], ['Depan', -28]]) {
     await desktop.getByRole('button', { name: label, exact: true }).click();
     await desktop.waitForFunction((degrees) => {
       const current = document.querySelector('model-viewer').getCameraOrbit().theta;

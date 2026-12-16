@@ -18,9 +18,9 @@ const cameraPresets = {
 };
 
 const waypoints = [
-  { id: 'mp_in', group: 'mouthpiece', local: [-0.068, 0.038, 0.018] },
-  { id: 'mp_throat', group: 'mouthpiece', local: [-0.043, 0.037, 0.002] },
-  { id: 'gas_in', group: 'sample_path', local: [-0.026, 0.032, -0.010] },
+  { id: 'mp_in', group: 'mouthpiece', local: [0, 0.016, -0.072] },
+  { id: 'mp_throat', group: 'mouthpiece', local: [0, 0.024, -0.031] },
+  { id: 'gas_in', group: 'sample_path', local: [-0.004, 0.019, -0.017] },
   { id: 'flow', group: 'flow_sensor', local: [-0.012, 0.010, -0.014] },
   { id: 'chamber', group: 'sensor_chamber', local: [-0.002, 0.037, -0.010] },
   { id: 'mos', group: 'mos_sensor', local: [-0.008, 0.037, -0.010] },

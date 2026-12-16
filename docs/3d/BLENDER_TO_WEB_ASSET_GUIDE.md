@@ -1,18 +1,20 @@
 # Blender ke web · THERMOBREATH
 
-Model web adalah turunan dari `Asset Blender/objek 3d alat.blend`. Eksterior draf memakai referensi infografis. Rakitan konseptual menambahkan ruang sensor, susunan MOS, suhu/RH, sensor aliran, jalur gas masuk dan keluar, ESP32/ADC, LCD dan tombol, serta daya dan regulator. Bentuk, jumlah sensor, posisi, dan ukuran pada model dipilih untuk ilustrasi. Konfigurasi fisik menunggu penetapan tim Biomed dan hardware.
+Sejak 2026-12-16 model web adalah turunan dari master `Asset Blender/THERMOBREATH_Handheld_Dashboard/Source/THERMOBREATH_Handheld_Dashboard.blend`: casing putih, tutup atas dan tombol biru, pegangan biru di sisi kanan, logo di depan dan belakang, serta corong masker bening di sisi belakang (sisi pasien). Master tidak pernah disimpan ulang. `scripts/export_handheld.py` membuat salinan web `docs/3d/THERMOBREATH_Handheld_Web.blend`. Layar memakai artwork nonklinis dari `scripts/make_lcd.py`, bukan layar status diagnosis milik master. Rakitan konseptual (ruang sensor, MOS, suhu/RH, aliran, jalur gas, ESP32/ADC, LCD, daya) tetap ilustratif dan menunggu penetapan tim Biomed dan hardware.
+
+`THERMOBREATH_Konsep_Infografis.blend`, `THERMOBREATH_Conceptual_Exploded.blend`, `scripts/export_concept.py` dan `scripts/export_exploded.py` adalah sumber desain lama (corong samping, panel belakang biru) dan disimpan sebagai riwayat.
 
 ## Kontrak aset
 
 | Aspek | Kontrak |
 |---|---|
-| Sumber yang bisa diedit | `docs/3d/THERMOBREATH_Konsep_Infografis.blend` (eksterior) dan `docs/3d/THERMOBREATH_Conceptual_Exploded.blend` (rakitan) |
+| Sumber yang bisa diedit | Master `THERMOBREATH_Handheld_Dashboard.blend` dan salinan web `docs/3d/THERMOBREATH_Handheld_Web.blend` |
 | Aset tayang | `public/models/thermobreath-exploded.glb`. `thermobreath-concept.glb` tersedia untuk penayangan utuh saja. |
 | Format pengganti | GLB glTF 2.0 dengan buffer dan tekstur terkandung. Setel URL pada `model.path` di `src/product.mjs`. |
 | Poster | Depan, samping, dan belakang memakai WebP persegi. `public/images/product/thermobreath-inside.webp` merender pose terurai 900 × 650 dari rakitan yang sama. |
 | Material | PBR Principled. Putih satin, panel/kerah/tombol biru, bezel gelap, layar navy dan corong bening. Panggang material prosedural jika dipakai. |
 | Axis & origin | Meter, Blender +Z ke atas dan depan menghadap −Y. Ekspor glTF Y-up, depan +Z. Origin di sekitar pusat casing. Arah sumbu hotspot mengikuti glTF. |
-| Kamera | Front `-22deg 76deg auto`; side `-75deg 82deg auto`; rear `160deg 78deg auto`. Sumbu foto diselaraskan melalui render Blender. |
+| Kamera | Front `-28deg 79deg auto`; side `68deg 80deg auto`; rear `137deg 79deg auto`. Poster dirender Blender dari orbit yang sama dengan target pusat bounds rakitan. |
 | Grup dan picking | `THERMOBREATH_ROOT` memiliki grup bernama. Sembilan ID pada `parts` di `src/product.mjs` harus cocok dengan nama grup dan awalan material `<id>__`. |
 | Klip dan anchor | Satu klip `Assembly`, pose 0 utuh hingga 1 detik terurai. Viewer memakai `anchor + offset` dengan interpolasi linear pada `window` setiap grup. Akurasi anchor bergantung pada gerak translasi grup. |
 | Metadata kamera | `src/assembly.json` memuat bounds pose, anchor 3D, normal, offset, window, dan koordinat proyeksi pada poster. `parts[].callout` menetapkan posisi tombol di atas poster. |
@@ -28,15 +30,15 @@ Model web adalah turunan dari `Asset Blender/objek 3d alat.blend`. Eksterior dra
 
 ## Regenerasi aset draf ini
 
-Untuk eksterior, jalankan `scripts/make_lcd.py` dengan Python/Pillow. Gunakan Blender 5.3 dalam mode background, buka sumber asli dengan `--disable-autoexec`, jalankan `scripts/export_concept.py`, dan berikan path absolut workspace web sesudah `--`. Jalankan `scripts/prepare_images.py` untuk poster luar dan gambar sosial.
-
-Untuk rakitan konseptual, jalankan dari root repo dengan Blender 5.3. Jika Blender berada di luar PATH, gunakan path executable.
+Jalankan dari root repo dengan Python/Pillow dan Blender 5.3:
 
 ```powershell
-blender --background --factory-startup --disable-autoexec docs/3d/THERMOBREATH_Konsep_Infografis.blend --python-exit-code 1 --python scripts/export_exploded.py -- (Get-Location).Path
+python scripts/make_lcd.py
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --factory-startup --disable-autoexec "..\Asset Blender\THERMOBREATH_Handheld_Dashboard\Source\THERMOBREATH_Handheld_Dashboard.blend" --python-exit-code 1 --python scripts/export_handheld.py -- (Get-Location).Path
+python scripts/prepare_images.py
 ```
 
-Exporter membangun ulang salinan rakitan, GLB, poster terurai, dan metadata. Untuk aset final yang dimodelkan langsung pada salinan Blender, adaptasikan bagian ekspor dan proyeksi poster tanpa menjalankan bagian pembentukan geometri konseptual.
+Exporter menulis salinan web, `thermobreath-concept.glb` (utuh), `thermobreath-exploded.glb` (klip `Assembly`), render depan/samping/belakang di `docs/qa/render-*.png`, poster terurai dan `src/assembly.json`, lalu mencetak posisi penanda poster depan (`MARKERS`) untuk `parts[].marker` di `src/product.mjs`. `prepare_images.py` mengompres poster dan kartu sosial.
 
 ## Hook animasi penggunaan
 
@@ -44,4 +46,4 @@ Tautan `Lihat simulasi penggunaan` menuju `#breath-journey`. Section itu sudah m
 
 Setelah urutan penggunaan dan close-up internal disetujui, ganti `public/journey/animatic.mp4`, `poster.webp` dan `captions-id.vtt`, lalu cocokkan durasi dan timestamp bab di template dengan film baru. Saat merender ulang, gunakan salinan rakitan yang sama agar tampilan perangkat konsisten antaradegan. Uji seek, caption, poster fallback, dan tautan kembali ke penjelajah perangkat.
 
-Animatic v01 memakai rakitan sebelumnya. Saat mengerjakan versi berikutnya, sesuaikan framing dan daftar `internal_labels()` pada adegan bagian dalam di `scripts/build_journey_animatic.py` dengan model yang disetujui.
+Animatic v01 memakai rakitan sebelumnya (corong samping) dan belum dirender ulang dengan desain handheld. Saat mengerjakan versi berikutnya, sesuaikan framing dan daftar `internal_labels()` pada adegan bagian dalam di `scripts/build_journey_animatic.py` dengan model yang disetujui.
