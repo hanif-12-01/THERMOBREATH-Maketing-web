@@ -125,7 +125,7 @@ try {
     assert(!(await benchmark.locator('figure').isVisible()));
     await page.locator('.faq-list summary').nth(4).click();
     assert(await page.getByText(/Kemampuan mendeteksi pneumonia belum terbukti/).isVisible());
-    for (const label of ['Beranda', 'THERMOBREATH', 'Teknologi', 'Aplikasi', 'Progres', 'Tim', 'Kontak']) {
+    for (const label of ['Beranda', 'THERMOBREATH', 'Teknologi', 'Aplikasi', 'Tim', 'Kontak']) {
       const nav = page.getByRole('navigation', { name: 'Navigasi utama' });
       if (width <= 895) await page.getByRole('button', { name: 'Menu', exact: true }).click();
       const item = nav.getByRole('link', { name: label, exact: true });

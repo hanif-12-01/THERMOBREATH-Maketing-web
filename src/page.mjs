@@ -1,4 +1,4 @@
-import { site, navigation, stages, pillars, markets, milestones, team, faq } from './content.mjs';
+import { site, navigation, stages, pillars, markets, team, faq } from './content.mjs';
 import { assemblyPoster, model, views, parts } from './product.mjs';
 import { renderLiving } from './biomedical/markup.mjs';
 import { renderThreat } from './biomedical/threat.mjs';
@@ -229,7 +229,7 @@ export function renderPage(meta) {
         </div>
       </div>
       <div class="science-grid">
-        <article class="info-panel"><h3>Alur sistem</h3><p class="architecture">Napas <span>→</span> Ruang sensor <span>→</span> ADC dan ESP32 <span>→</span> Pengolahan sinyal <span>→</span> Riset AI <span>→</span> Antarmuka digital</p><p>Respons MOS dipengaruhi campuran gas dan kondisi sampel. Data berlabel yang sesuai diperlukan untuk mengevaluasi keterkaitan pola dengan kondisi klinis.</p><a href="#progress" class="text-link">Lihat status riset ${icon('arrow')}</a></article>
+        <article class="info-panel"><h3>Alur sistem</h3><p class="architecture">Napas <span>→</span> Ruang sensor <span>→</span> ADC dan ESP32 <span>→</span> Pengolahan sinyal <span>→</span> Riset AI <span>→</span> Antarmuka digital</p><p>Respons MOS dipengaruhi campuran gas dan kondisi sampel. Data berlabel yang sesuai diperlukan untuk mengevaluasi keterkaitan pola dengan kondisi klinis.</p></article>
         <article class="info-panel signal-ui"><h3>Tampilan LCD &amp; pemantauan</h3><div class="screen-demo"><span>THERMOBREATH / DATA SENSOR</span>${trace}<span>Contoh visualisasi sinyal</span></div><p><strong>Concept UI — Simulated Data — Not for Clinical Use.</strong> ${disclosure}</p></article>
       </div>
       ${renderBenchmark()}
@@ -253,16 +253,9 @@ export function renderPage(meta) {
       </div>
     </section>
 
-    <section class="section tinted" id="progress" aria-labelledby="progress-title">
-      <div class="shell roadmap">
-        <div>${title('Riset & pengembangan', 'progress-title', 'Progres yang dapat ditelusuri.', 'Fondasi software sudah diuji secara internal. Akses data dan integrasi perangkat membuka tahap evaluasi selanjutnya.')}</div>
-        <ol class="timeline">${milestones.map(([status, kind, name, text]) => `<li><span class="state ${kind}">${status}</span><h3>${name}</h3><p>${text}</p></li>`).join('')}</ol>
-      </div>
-    </section>
-
     <section class="section shell" id="team" aria-labelledby="team-title">
-      ${title('Tim', 'team-title', 'Orang di balik gagasan.', site.draft ? 'Profil tim akan ditampilkan setelah nama, peran, dan foto disetujui untuk publikasi.' : 'Tim pengembangan Aethera dan THERMOBREATH.')}
-      <div class="team-grid">${team.map(({ name, role, photo, contribution, bio }, i) => `<article class="person"><div class="portrait">${photo ? `<img src="${photo}" alt="Potret ${name}" loading="lazy" width="240" height="240">` : icon('person')}</div><h3>${site.draft || role ? name : `Anggota ${i + 1}`}</h3><p>${role || 'Peran menunggu konfirmasi'}${contribution ? ` · ${contribution}` : ''}</p>${bio ? `<p>${bio}</p>` : ''}</article>`).join('')}</div>
+      ${title('Tim', 'team-title', 'Orang di balik gagasan.', 'Tim pengembangan Aethera dan THERMOBREATH.')}
+      <div class="team-grid">${team.map((name) => `<article class="person"><h3>${name}</h3></article>`).join('')}</div>
     </section>
 
     <section class="section tinted" id="faq" aria-labelledby="faq-title">
@@ -274,7 +267,7 @@ export function renderPage(meta) {
     <section class="section contact dark" id="contact" aria-labelledby="contact-title">
       <div class="shell contact-layout">
         <div>${title('Kemitraan', 'contact-title', 'Mari kembangkan riset napas bersama.', 'Aethera terbuka untuk dialog seputar studi biomedis, prototipe, rekayasa sensor, dan evaluasi peluang penerapan.')}</div>
-        <div class="contact-action">${site.email ? `${link('Hubungi tim Aethera', `mailto:${site.email}`)}${link('Minta ringkasan proyek', `mailto:${site.email}?subject=Ringkasan%20proyek%20THERMOBREATH`, 'secondary')}` : `<p class="contact-status"><span></span>Kanal kontak resmi sedang disiapkan</p>${link('Lihat progres pengembangan', '#progress', 'secondary')}`}</div>
+        <div class="contact-action">${site.email ? `${link('Hubungi tim Aethera', `mailto:${site.email}`)}${link('Minta ringkasan proyek', `mailto:${site.email}?subject=Ringkasan%20proyek%20THERMOBREATH`, 'secondary')}` : `<p class="contact-status"><span></span>Kanal kontak resmi sedang disiapkan</p>`}</div>
       </div>
     </section>
   </main>

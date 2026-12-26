@@ -11,7 +11,7 @@ export const site = {
 
 export const navigation = [
   ['Beranda', 'home'], ['Tantangan', 'the-science-within'], ['THERMOBREATH', 'thermobreath'], ['Teknologi', 'technology'],
-  ['Aplikasi', 'applications'], ['Progres', 'progress'], ['Tim', 'team'], ['Kontak', 'contact'],
+  ['Aplikasi', 'applications'], ['Tim', 'team'], ['Kontak', 'contact'],
 ];
 
 export const stages = [
@@ -35,22 +35,13 @@ export const markets = [
   ['Kesehatan publik', 'Pemerintah dan lembaga kesehatan masyarakat', 'Mengkaji kebutuhan program riset, kelayakan penerapan, dan mekanisme pengadaan bila bukti mendukung.', 'network'],
 ];
 
-export const milestones = [
-  ['Selesai', 'done', 'Fondasi riset', 'Kajian awal E-Nose dan pemetaan kebutuhan sensor dan data telah disusun.'],
-  ['Selesai', 'done', 'Pipeline dan eksperimen nonpneumonia', 'Pipeline sinyal dan ekstraksi fitur dikembangkan. S-OH dipakai sebagai benchmark metodologi; Pamplona dan VOC45 dikaji untuk kompatibilitas.'],
-  ['Diuji internal', 'tested', 'Antarmuka data prototipe', 'Penerimaan dan validasi format CSV sensor simulasi telah didemonstrasikan di lingkungan riset internal.'],
-  ['Menunggu keputusan', 'paused', 'Desain dan integrasi perangkat', 'Konfigurasi sensor dan integrasi software dengan perangkat fisik menunggu keputusan tim biomedis dan hardware.'],
-  ['Terhambat', 'blocked', 'Dataset MOS berlabel pneumonia', 'Dataset yang memenuhi kebutuhan pelatihan belum diperoleh. Spesifikasi data dan opsi kolaborasi sedang dikaji.'],
-  ['Direncanakan', 'planned', 'Evaluasi klinis', 'Studi bersama institusi berwenang memerlukan protokol, persetujuan etik, data yang sesuai, dan pengujian prospektif.'],
-];
-
 export const team = [
-  { name: 'Anggota 1' },
-  { name: 'Anggota 2' },
-  { name: 'Anggota 3' },
-  { name: 'Anggota 4' },
-  { name: 'Anggota 5' },
-  { name: 'Anggota 6' },
+  'Cantika Messi Ramadhani',
+  'Cindy Mariam Sumitra',
+  'Gilang Risqi Maulana',
+  'Stella Rahma Rosadi',
+  'M. Hanif Al Faiz',
+  'Judika Syahputra Sihombing',
 ];
 
 export const faq = [
@@ -59,7 +50,7 @@ export const faq = [
   ['Bagaimana prinsip kerja E-Nose?', 'Sensor gas bereaksi terhadap campuran senyawa dalam sampel. Sistem menganalisis pola respons sensor, dengan suhu, kelembapan, dan aliran sebagai konteks tambahan.'],
   ['Apa peran AI?', 'AI diteliti untuk mengenali pola pada fitur sinyal. XGBoost adalah salah satu metode kandidat. Evaluasinya membutuhkan data berlabel yang sesuai dengan pertanyaan riset.'],
   ['Apakah THERMOBREATH sudah bisa mendeteksi pneumonia?', 'Kemampuan mendeteksi pneumonia belum terbukti. Model pneumonia belum tervalidasi secara klinis dan keputusan medis tetap memerlukan pemeriksaan dari tenaga kesehatan.'],
-  ['Apa perbedaan situs ini dan dashboard penelitian?', 'Situs ini memperkenalkan Aethera dan progres THERMOBREATH. Dashboard internal digunakan tim untuk meninjau eksperimen serta mutu data sensor.'],
+  ['Apa perbedaan situs ini dan dashboard penelitian?', 'Situs ini memperkenalkan Aethera dan THERMOBREATH. Dashboard internal digunakan tim untuk meninjau eksperimen serta mutu data sensor.'],
   ['Siapa calon pengguna THERMOBREATH?', 'Segmen yang sedang dievaluasi mencakup institusi layanan kesehatan, kesehatan kerja, lembaga riset, serta kesehatan publik.'],
   ['Bagaimana cara berkolaborasi?', site.email ? 'Lihat bagian kolaborasi untuk menghubungi tim Aethera melalui email resmi.' : 'Lihat bagian kolaborasi untuk topik kemitraan yang sedang dijajaki. Kanal resmi sedang disiapkan.'],
 ];
